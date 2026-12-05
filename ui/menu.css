@@ -386,3 +386,5 @@ html[lang=de] #promo button[data-p="r"]::after{content:"T"}html[lang=de] #promo 
 #start #thgrid .b.th{font-size:.8vh}
 /* 10.41 · the pause list (24 entries since menu 4.0) fits a 16:9 screen without scrolling, so Settings, Updates, About and Quit stay visible */
 #menu.paused #mmain .mi{padding-top:.12vh;padding-bottom:.12vh}#menu.paused #mmain .mi span{font-size:2.25vh}
+/* 10.43 · German battlefield names (Wüstenposten, Dschungelruinen …) no longer clip in the New Game theme grid */
+html[lang=de] #start #thgrid .b.th,html[lang=de] #thmenu .b.th{letter-spacing:0;overflow-wrap:anywhere;word-break:break-word}html[lang=de] #thgrid .b.th>*,html[lang=de] #thmenu .b.th>*{min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:normal;letter-spacing:0}

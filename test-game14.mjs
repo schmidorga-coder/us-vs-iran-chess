@@ -41,8 +41,8 @@ await wf(W,()=>__dbg.srv().last&&__dbg.srv().last.ranked);await wf(L,()=>__dbg.s
 ok((await sv(W)).me.elo===1220&&(await sv(L)).me.elo===1180,'resigning moves Elo +20 / -20');
 await wf(W,()=>/ELO 1220/.test(__dbg.state().endsub),null,20000).catch(()=>{});ok(/ELO 1220 \(\+20\)/.test(await W.evaluate(()=>__dbg.state().endsub)),'end screen shows the new rating');
 const lb=await (await fetch(`http://127.0.0.1:${port}/leaderboard`)).json();ok(lb[0].elo===1220&&lb[1].elo===1180,'server leaderboard is updated');
-// offline fallback
-const C=await ctx.newPage();await C.goto(url,{timeout:180000});await wf(C,()=>window.__ready,null,180000);await (await C.evaluate(i=>window.__m4r&&__m4r(i),'mmp'),C).click('#mmp');await C.waitForTimeout(400);await C.click('.mpc[data-m="srv"]');
+// offline fallback (close the two finished match pages first so three WebGL pages do not share one renderer)
+await A.close();await B.close();const C=await ctx.newPage();await C.goto(url,{timeout:180000});await wf(C,()=>window.__ready,null,180000);await (await C.evaluate(i=>window.__m4r&&__m4r(i),'mmp'),C).click('#mmp');await C.waitForTimeout(400);await C.click('.mpc[data-m="srv"]');
 await C.fill('#srurl','ws://127.0.0.1:1');await C.click('#srcon');await wf(C,()=>/Could not reach/.test(document.querySelector('#srst').textContent),null,20000).catch(()=>{});
 ok(/Direct link/.test(await C.textContent('#srst')),'with no server it says so and points to Direct link');
 ok(errs.length===0,'no page errors '+errs.join(' | '));

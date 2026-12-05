@@ -1,5 +1,5 @@
 import {chromium} from 'playwright';import fs from 'fs';
-const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:1280,height:720}});
+const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:1280,height:720}});p.setDefaultTimeout(120000);await p.addInitScript(()=>{addEventListener('DOMContentLoaded',()=>{localStorage.setItem('usir.first','1');localStorage.setItem('usir.tutDone','1');});});
 let ok=0,bad=0;const T=(n,c)=>{c?ok++:bad++;console.log((c?'PASS ':'FAIL ')+n);};const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto('file://'+process.cwd()+'/'+(process.env.GAME||'game.html')+'');await p.waitForFunction(()=>window.__ready,null,{timeout:60000});
 const E=(f,a)=>p.evaluate(f,a);
