@@ -27,7 +27,7 @@ You play real chess against Stockfish, or as a team in a four-player match, or p
 - **English and German** throughout.
 
 ## Play
-- **Windows installer:** download `US-Iran-Chess-Setup-10.45.0.exe` from [Releases](../../releases). The installer is not code-signed, so Windows SmartScreen may warn you.
+- **Windows installer:** download `US-Iran-Chess-Setup-10.45.0.exe` from [Releases](../../releases). The installer is not yet code-signed, so Windows SmartScreen may warn you. Signing through [SignPath Foundation](https://signpath.org/) is being set up; see the [Code signing policy](CODE_SIGNING.md).
 - **Any OS:** download `game.html` from Releases (or from this repository) and open it in a current Chrome, Edge or Firefox with WebGL enabled. Nothing is installed.
 
 ## Build from source
@@ -80,12 +80,19 @@ This game was designed and developed by Stefan Andres together with **Grok Bot**
 ## Deutsch
 **US vs IRAN · Voxel-Schach** ist ein 3D-Schachspiel für den Browser mit Voxel-Armeen der USA, des Iran, Russlands und Chinas. Es läuft komplett offline in einer einzigen HTML-Datei (`game.html`) und nutzt three.js r187 (WebGL), Stockfish als Gegner und in Blender 5.3 gebaute Modelle.
 
-- **Spielen:** Unter [Releases](../../releases) den Windows-Installer `US-Iran-Chess-Setup-10.45.0.exe` herunterladen, oder `game.html` in Chrome, Edge oder Firefox öffnen.
+- **Spielen:** Unter [Releases](../../releases) den Windows-Installer `US-Iran-Chess-Setup-10.45.0.exe` herunterladen, oder `game.html` in Chrome, Edge oder Firefox öffnen. Der Installer ist noch nicht code-signiert; die [Code-Signing-Richtlinie](CODE_SIGNING.md) beschreibt die geplante Signierung durch die SignPath Foundation.
 - **Modi:** 1v1 gegen Stockfish, 2v2 „Four Fronts“ mit Russland und China als KI, Weltkrieg-Kampagne, Story, Akademie, Rätsel und mehr. Online per WebRTC direkt zwischen zwei Browsern, optional mit eigenem Server.
 - **Selbst bauen:** `npm ci` und danach `npm run build` erzeugt `game.html`.
 - **Sprache:** Das Spiel gibt es auf Englisch und Deutsch.
 - **Lizenz:** GPL-3.0 oder neuer (wegen Stockfish), siehe `LICENSE` und `THIRD_PARTY_LICENSES.md`.
 - **Mit Grok gebaut:** Entwickelt von Stefan Andres zusammen mit Grok Bot, einem KI-Agenten.
+
+
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+
+Windows installers published so far are not yet signed. Once SignPath Foundation approves the project, only installers built by the GitHub Actions workflow in this repository will be submitted for signing, and each signing request will be approved by the maintainer. Team roles, the privacy statement and the details of what is signed are in [`CODE_SIGNING.md`](CODE_SIGNING.md).
 
 ## License
 Copyright (C) 2026 Stefan Andres.
