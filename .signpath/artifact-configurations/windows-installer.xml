@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Import this as the SignPath artifact configuration for the Windows installer
+  (suggested slug: windows-installer).
+
+  This file matches the workflow .github/workflows/build-installer.yml, which
+  uploads the NSIS installer with actions/upload-artifact archive: false, so
+  the root element is a pe-file (not a zip-file). If you leave upload-artifact
+  on its default (a zip archive), wrap the pe-file in <zip-file>...</zip-file>
+  and keep the same metadata restrictions.
+
+  The version parameter must be the four-part ProductVersion written by NSIS,
+  for example 10.45.0.0 when the game version is 10.45.0. The workflow passes
+  this as the SignPath "version" parameter.
+-->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <pe-file path="US-Iran-Chess-Setup-*.exe"
+           product-name="US vs Iran Chess"
+           product-version="${version}"
+           file-version="${version}"
+           company-name="US vs Iran Chess"
+           copyright="Copyright (C) 2026 Stefan Andres">
+    <authenticode-sign />
+  </pe-file>
+</artifact-configuration>

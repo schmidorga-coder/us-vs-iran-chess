@@ -1,0 +1,108 @@
+# Build the Windows NSIS installer from this repository on a GitHub-hosted runner.
+#
+# SignPath Foundation requires origin verification: only artifacts produced by
+# this workflow, on GitHub-hosted runners, may be submitted for signing.
+# Do not add self-hosted runners to this job.
+#
+# After SignPath approval, set the repository secrets/variables listed in the
+# commented step below, import .signpath/artifact-configurations/windows-installer.xml
+# into the SignPath project, and uncomment the signing steps.
+
+name: Build Windows installer
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, signpath-prep]
+    tags: ['v*']
+
+jobs:
+  build-installer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install npm dependencies
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: npm ci
+
+      - name: Build game.html from source
+        run: npm run build
+
+      - name: Install NSIS
+        run: sudo apt-get update && sudo apt-get install -y nsis
+
+      - name: Build Windows installer
+        run: bash tools/build-installer.sh
+
+      - name: Read version
+        id: version
+        run: |
+          V=$(grep -o "v:'[0-9.]*'" src/changelog.js | head -1 | cut -d"'" -f2)
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "product_version=$V.0" >> "$GITHUB_OUTPUT"
+          test -f "dist/US-Iran-Chess-Setup-$V.exe"
+
+      - name: Upload unsigned installer
+        id: upload-unsigned-artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-installer
+          path: dist/US-Iran-Chess-Setup-${{ steps.version.outputs.version }}.exe
+          if-no-files-found: error
+          archive: false
+
+      # After SignPath Foundation approves the project, configure the following
+      # and uncomment the two steps below.
+      #
+      # Secrets and variables:
+      #   secrets.SIGNPATH_API_TOKEN         API token of a SignPath CI user
+      #                                      with Submitter permission only
+      #                                      (never Approver)
+      #   vars.SIGNPATH_ORGANIZATION_ID      Organization UUID from SignPath
+      #   vars.SIGNPATH_PROJECT_SLUG         e.g. us-vs-iran-chess
+      #   vars.SIGNPATH_SIGNING_POLICY_SLUG  e.g. release-signing
+      #
+      # In the SignPath project:
+      #   - Link the predefined GitHub.com trusted build system
+      #   - Import .signpath/artifact-configurations/windows-installer.xml
+      #     (slug windows-installer)
+      #   - Enable origin verification on the release signing policy
+      #   - Restrict release-signing to main / v* tags as agreed
+      #   - Require manual approval for every release signing request
+      #   - Prefer GitHub pipeline policies runners.require_github_hosted
+      #     and disallow_reruns
+      #
+      # - name: Submit signing request to SignPath
+      #   uses: signpath/github-action-submit-signing-request@v3
+      #   with:
+      #     api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+      #     organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+      #     project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+      #     signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+      #     artifact-configuration-slug: windows-installer
+      #     github-artifact-id: ${{ steps.upload-unsigned-artifact.outputs.artifact-id }}
+      #     wait-for-completion: true
+      #     output-artifact-directory: dist/signed
+      #     parameters: |
+      #       version: ${{ steps.version.outputs.product_version }}
+      #
+      # - name: Upload signed installer
+      #   uses: actions/upload-artifact@v7
+      #   with:
+      #     name: windows-installer-signed
+      #     path: dist/signed
+      #     if-no-files-found: error
