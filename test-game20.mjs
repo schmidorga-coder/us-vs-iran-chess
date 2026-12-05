@@ -29,8 +29,8 @@ ok(fogF<clearF*.5&&await E(()=>__dbg.wx.state().n===0),'fog bank pulls fog in, n
 await E(()=>{__dbg.theme('urban');__dbg.setOpt('wx','storm');__dbg.setOpt('tod','night');__dbg.wx.flash();});
 await wf(()=>__dbg.wx.state().flash,null,10000);ok(true,'storm lightning flash fires');await p.waitForTimeout(40);await shot('storm');
 await wf(()=>!__dbg.wx.state().flash,null,10000);ok(true,'flash ends');
-await E(()=>{__dbg.setOpt('wx','clear');__dbg.setOpt('tod','cycle');});const s1=await E(()=>{__dbg.wx.cycle(10);return null;});await p.waitForTimeout(300);
-const a=await E(()=>__dbg.wx.sun());await E(()=>__dbg.wx.cycle(370));await p.waitForTimeout(300);const c=await E(()=>__dbg.wx.sun());
+await E(()=>{__dbg.setOpt('wx','clear');__dbg.setOpt('tod','cycle');});const s1=await E(()=>{__dbg.wx.cycle(10);return null;});await wf(()=>__dbg.wx.state().cyc>10,null,60000);
+const a=await E(()=>__dbg.wx.sun());await E(()=>__dbg.wx.cycle(370));await wf(()=>__dbg.wx.state().cyc>370,null,60000);const c=await E(()=>__dbg.wx.sun());
 ok(c<a*.6,'cycle moves dawn->night '+a.toFixed(2)+'/'+c.toFixed(2));
 await E(()=>{__dbg.setOpt('wx','auto');__dbg.setOpt('tod','theme');});
 for(const [f,t] of [['e2','e4'],['e7','e5']]){await wf(()=>!__dbg.state().busy,null,60000);await E(([f,t])=>__dbg.tryMove(f,t),[f,t]);}

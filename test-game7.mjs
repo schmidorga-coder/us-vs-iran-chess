@@ -7,7 +7,7 @@ const url='file://'+process.cwd()+'/game.html#menu';
 await p.goto(url);await p.waitForFunction(()=>window.__ready,null,{timeout:180000});await sleep(1500);
 const F=()=>p.evaluate(()=>__dbg.focus());const on=s=>p.evaluate(s=>document.querySelector(s).classList.contains('on'),s);
 ok(await p.evaluate(()=>__dbg.menuCam()),'cinematic menu camera active');
-const f0=await F();await p.keyboard.press('ArrowDown');const f1=await F();await p.keyboard.press('ArrowDown');const f2=await F();ok(f0==='mplay'&&f1==='mmp'&&f2==='mbload','keyboard down walks the Play cards: '+[f0,f1,f2].join(' -> '));
+const f0=await F();await p.keyboard.press('ArrowDown');const f1=await F();await p.keyboard.press('ArrowDown');const f2=await F();ok(f0==='mplay'&&f1==='mmp'&&f2==='mranked','keyboard down walks the Play cards: '+[f0,f1,f2].join(' -> '));
 await p.keyboard.press('5');await sleep(300);for(let i=0;i<16&&await F()!=='mbset';i++)await p.keyboard.press('ArrowDown');await p.keyboard.press('Enter');await sleep(500);ok(await on('#mset'),'Enter opens settings');
 const tab=()=>p.evaluate(()=>document.querySelector('#settabs .tab.on').textContent);
 await p.keyboard.press('e');ok(await tab()==='AUDIO','E next tab');await p.keyboard.press('q');await p.keyboard.press('q');ok(await tab()==='ACCESS','Q wraps to ACCESS (last tab since M25)');await p.keyboard.press('q');

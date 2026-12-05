@@ -1,7 +1,7 @@
 // 1.2 Commanders Live: 110 radio lines voiced offline, audio-driven lip-sync, War Room radio callouts.
 import {chromium} from 'playwright';import {RADIO,EVENTS,lines} from './src/radio.mjs';import fs from 'fs';const RV=JSON.parse(fs.readFileSync('src/radio-voice.js','utf8').replace(/^[^\n]*\nexport default /,'').replace(/;\s*$/,''));
 const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
-const L=lines();ok(L.length>=110,'110+ radio lines: '+L.length);ok(Object.keys(RADIO).length===11&&Object.values(RADIO).every(o=>EVENTS.every(e=>o[e])),'every nation has every event');
+const L=lines();ok(L.length>=110,'110+ radio lines: '+L.length);ok(Object.keys(RADIO).length===12&&Object.values(RADIO).every(o=>EVENTS.every(e=>o[e])),'every nation has every event');
 ok(L.every(l=>RV[l.f]&&RV[l.f][l.t]&&RV[l.f][l.t].length>800),'every radio line has a voiced clip');
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required']});
 const p=await (await b.newContext({viewport:{width:1280,height:720}})).newPage();p.setDefaultTimeout(120000);

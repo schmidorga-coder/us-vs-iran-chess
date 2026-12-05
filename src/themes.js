@@ -176,7 +176,7 @@ export const QUAL={low:{R:34,cell:1.6,prop:.5,part:.4,seg:40},med:{R:52,cell:1.2
 export function buildWorld(T,cross,q='med'){
  const Q=QUAL[q]||QUAL.med,grp=new THREE.Group(),ups=[],own=[];const R0=cross?9.9:6.4;const r=rng(T.id.length*7919+T.name.length);
  const mat=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.9,metalness:0});const gm=new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:false,fog:true});own.push(mat,gm);
- const add=(o)=>{grp.add(o);return o;};const sky=add(skyMesh(T));ups.push(t=>sky.material.uniforms.t.value=t);
+ const add=(o)=>{grp.add(o);return o;};const sky=add(skyMesh(T));own.push(sky.geometry,sky.material);ups.push(t=>sky.material.uniforms.t.value=t);
  const G=T.ground,amp=G.amp||0,sc=G.sc||.06;
  // terrain height
  const edge=(x,z)=>{const d=Math.max(Math.abs(x),Math.abs(z));return THREE.MathUtils.smoothstep(d,R0+.5,R0+12);};

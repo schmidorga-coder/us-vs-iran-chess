@@ -1,7 +1,7 @@
 // 1.9 Coalition Doctrine: nation doctrines for the 2v2 AI, doctrine banner, ally-in-check alert, 1v1 handicap games
 import {chromium} from 'playwright';
 let P=0,F=0;const ok=(c,m)=>{c?P++:F++;console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
-const b=await chromium.launch({args:['--use-angle=swiftshader','--autoplay-policy=no-user-gesture-required']});const p=await b.newPage({viewport:{width:1600,height:900}});p.setDefaultTimeout(120000);
+const b=await chromium.launch({args:['--use-angle=swiftshader','--autoplay-policy=no-user-gesture-required']});const p=await b.newPage({viewport:{width:1600,height:900}});await p.addInitScript(()=>{localStorage.setItem('usir.first','1');localStorage.setItem('usir.tutDone','1');});p.setDefaultTimeout(120000);
 const errs=[];p.on('pageerror',e=>errs.push(e.message));const s=ms=>p.waitForTimeout(ms);const E=(f,a)=>p.evaluate(f,a);
 await p.goto('file://'+process.cwd()+'/'+(process.env.GAME||'game.html'));await p.waitForFunction(()=>window.__ready,null,{timeout:180000});await s(1500);
 await E(()=>{__dbg.setOpt('cine',false);__dbg.setOpt('cmd',false);});

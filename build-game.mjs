@@ -1,5 +1,6 @@
 import {build} from 'esbuild';import fs from 'fs';
 const w=await build({entryPoints:['src/fourworker.js'],bundle:true,minify:true,format:'iife',write:false,legalComments:'none'});fs.writeFileSync('src/fourworker.gen.txt',w.outputFiles[0].text);
+const gw=await build({entryPoints:['src/globeworker.js'],bundle:true,minify:true,format:'iife',write:false,legalComments:'none'});fs.writeFileSync('src/globeworker.gen.txt',gw.outputFiles[0].text);
 const r=await build({entryPoints:[process.env.ENTRY||'src/game.js'],bundle:true,minify:true,format:'iife',write:false,legalComments:'none',loader:{'.txt':'text'}});
 const js=r.outputFiles[0].text.replace(/<\/script/gi,'<\\/script');
 const font=(f,w,file)=>`@font-face{font-family:'${f}';font-weight:${w};font-style:normal;font-display:block;src:url(data:font/woff2;base64,${fs.readFileSync('assets/fonts/'+file).toString('base64')}) format('woff2')}`;

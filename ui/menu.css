@@ -384,3 +384,5 @@ html[lang=de] #promo button[data-p="r"]::after{content:"T"}html[lang=de] #promo 
 #start.card{max-height:calc(100vh - 8vh)}
 #start .b.th{width:6.6vh!important}
 #start #thgrid .b.th{font-size:.8vh}
+/* 10.41 · the pause list (24 entries since menu 4.0) fits a 16:9 screen without scrolling, so Settings, Updates, About and Quit stay visible */
+#menu.paused #mmain .mi{padding-top:.12vh;padding-bottom:.12vh}#menu.paused #mmain .mi span{font-size:2.25vh}

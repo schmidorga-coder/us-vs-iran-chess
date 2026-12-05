@@ -2,59 +2,32 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
 import {REGIONS,ADJ,vec,WN,byId,sunVec} from './world.mjs';
-const TW=1024,TH=512,TC={plains:[96,128,62],desert:[196,168,112],mountain:[122,108,90],forest:[46,92,52],arctic:[226,232,238],islands:[86,140,84],urban:[118,118,104]};
-function hash(x,y,z){let h=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return h-Math.floor(h);}
-function vnoise(x,y,z){const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z),fx=x-X,fy=y-Y,fz=z-Z,s=t=>t*t*(3-2*t),u=s(fx),v=s(fy),w=s(fz);let r=0;
- for(let i=0;i<8;i++){const a=i&1,b=i>>1&1,c=i>>2&1;r+=hash(X+a,Y+b,Z+c)*(a?u:1-u)*(b?v:1-v)*(c?w:1-w);}return r;}
-const fbm=(x,y,z)=>{let s=0,a=.5,f=1;for(let o=0;o<5;o++){s+=a*vnoise(x*f,y*f,z*f);f*=2.03;a*=.5;}return s;};
-let BASE=null;// cached: land mask, nearest region, shade
-function bake(){if(BASE)return BASE;const P=REGIONS.map(r=>vec(r)),land=new Float32Array(TW*TH),near=new Uint8Array(TW*TH);
- for(let y=0;y<TH;y++){const la=(.5-y/TH)*Math.PI;for(let x=0;x<TW;x++){const lo=(x/TW-.5)*2*Math.PI,cx=Math.cos(la)*Math.cos(lo),cy=Math.sin(la),cz=-Math.cos(la)*Math.sin(lo);
-  let best=0,bd=-2,v=0;for(let i=0;i<P.length;i++){const d=cx*P[i][0]+cy*P[i][1]+cz*P[i][2];if(d>bd){bd=d;best=i;}const t=REGIONS[i].terr==='islands'?.12:.26;const a=Math.acos(Math.min(1,d));v+=Math.exp(-(a*a)/(t*t));}
-  const n=fbm(cx*3+9,cy*3+9,cz*3+9);const k=y*TW+x;land[k]=v*.9+(n-.5)*1.3+(Math.abs(cy)>.93?.6:0);near[k]=best;}}
- BASE={land,near};return BASE;}
-// 10.3 hi-res paint: the 1024 region bake is upsampled to 2048x1024 and given fine terrain detail, beaches, shallows, snowcaps and hillshade
-const PW=2048,PH=1024;let DET=null;
-function detail(){if(DET)return DET;const {land}=bake();const h=new Float32Array(PW*PH),L=new Float32Array(PW*PH);
- for(let y=0;y<PH;y++){const la=(.5-y/PH)*Math.PI,cl=Math.cos(la),cy=Math.sin(la),by=Math.min(TH-1,y/2),y0=by|0,y1=Math.min(TH-1,y0+1),fy=by-y0;
-  for(let x=0;x<PW;x++){const lo=(x/PW-.5)*2*Math.PI,cx=cl*Math.cos(lo),cz=-cl*Math.sin(lo),bx=x/2,x0=bx|0,x1=(x0+1)%TW,fx=bx-x0;
-   const l=(land[y0*TW+x0]*(1-fx)+land[y0*TW+x1]*fx)*(1-fy)+(land[y1*TW+x0]*(1-fx)+land[y1*TW+x1]*fx)*fy;
-   const n1=vnoise(cx*22+3,cy*22+3,cz*22+3),n2=vnoise(cx*55+7,cy*55+7,cz*55+7),r=1-Math.abs(vnoise(cx*12+1,cy*12+1,cz*12+1)*2-1);
-   const k=y*PW+x;L[k]=l+(n1-.5)*.08;h[k]=n1*.55+n2*.25+r*r*.5;}}
- DET={h,L};return DET;}
-const SH=[10,38,72],SHL=[40,104,124];
-const BL=[[0,0],[14,0],[-14,0],[0,14],[0,-14],[10,10],[-10,-10],[10,-10],[-10,10]];
-export function paint(own,hi){const {near}=bake(),{h,L}=detail();const c=document.createElement('canvas');c.width=PW;c.height=PH;const g=c.getContext('2d'),im=g.createImageData(PW,PH),d=im.data;
- const oc={};for(const n in WN){const hx=WN[n].col;oc[n]=[parseInt(hx.slice(1,3),16),parseInt(hx.slice(3,5),16),parseInt(hx.slice(5,7),16)];}
- const ni=(x,y)=>near[Math.min(TH-1,y>>1)*TW+((x>>1)%TW)];
- for(let y=0;y<PH;y++){const lat=Math.abs(.5-y/PH)*2;for(let x=0;x<PW;x++){const k=y*PW+x,i=k*4,l=L[k],hh=h[k];
-  if(l<.42){const deep=Math.max(0,Math.min(1,(.42-l)*2.4)),w=1-deep;let r=SH[0]+(SHL[0]-SH[0])*w*w,gg=SH[1]+(SHL[1]-SH[1])*w*w,b=SH[2]+(SHL[2]-SH[2])*w*w;const ripple=(hh-.6)*10;
-   if(l>.395){const f=(l-.395)/.025;r+=50*f;gg+=70*f;b+=48*f;}if(lat>.86){const f=Math.min(1,(lat-.86)*8);r+=(210-r)*f;gg+=(222-gg)*f;b+=(232-b)*f;}d[i]=r+ripple;d[i+1]=gg+ripple;d[i+2]=b+ripple;}
-  else{const id=ni(x,y),rg=REGIONS[id];let r=0,gg=0,b=0;for(const [ox,oy] of BL){const bc=TC[REGIONS[ni((x+ox+PW)%PW,Math.max(0,Math.min(PH-1,y+oy)))].terr];r+=bc[0];gg+=bc[1];b+=bc[2];}r/=BL.length;gg/=BL.length;b/=BL.length;const eq=1-lat;r+=(eq*14-6);gg+=(eq*6-2);b-=eq*8;const pn=Math.sin(x*.011+hh*3.1)*Math.cos(y*.013-hh*2.3)*.05;const v=.9+hh*.16+pn;
-   if(rg.terr==='mountain'||hh>1.05){const m=Math.min(1,Math.max(0,(hh-.85)*2));r+=(150-r)*m;gg+=(138-gg)*m;b+=(122-b)*m;if(hh>1.15||lat>.6){const sn=Math.min(1,(hh-1.05)*4+(lat-.6)*3);if(sn>0){r+=(240-r)*sn;gg+=(244-gg)*sn;b+=(248-b)*sn;}}}
-   if(rg.terr==='forest'){const f=hh*.5;r*=1-f*.3;gg*=1-f*.1;}
-   if(rg.terr==='desert'){const dn=Math.sin(x*.09+hh*9)*.06;r*=1+dn;gg*=1+dn;}
-   if(l<.452){const f=1-(l-.42)/.032;r+=(214-r)*f*.8;gg+=(196-gg)*f*.8;b+=(150-b)*f*.8;}
-   if(lat>.82){const f=Math.min(1,(lat-.82)*7);r+=(236-r)*f;gg+=(240-gg)*f;b+=(246-b)*f;}
-   const o=oc[own?.[rg.id]],a=own&&o?(hi&&hi.has(rg.id)?.42:.24):0;
-   for(const [j,cv] of [[0,r],[1,gg],[2,b]]){const tint=o?o[j]:cv;d[i+j]=Math.min(255,(cv*(1-a)+tint*a)*v);}
-   if(own){const nx=ni(x+2,y),ny=ni(x,y+2);if((nx!==id||ny!==id)){const ob=REGIONS[nx!==id?nx:ny];if(own[ob.id]!==own[rg.id]){d[i]=d[i+1]=d[i+2]=240;}else{d[i]*=.82;d[i+1]*=.82;d[i+2]*=.82;}}}}
-  d[i+3]=255;}}
- g.putImageData(im,0,0);return c;}
-export function normalMap(){const {h,L}=detail();const c=document.createElement('canvas');c.width=PW;c.height=PH;const g=c.getContext('2d'),im=g.createImageData(PW,PH),d=im.data;
- const H=k=>L[k]<.42?0:h[k]*.6+(L[k]-.42)*.8;
- for(let y=0;y<PH;y++)for(let x=0;x<PW;x++){const k=y*PW+x,xl=y*PW+(x+PW-1)%PW,xr=y*PW+(x+1)%PW,yu=Math.max(0,y-1)*PW+x,yd=Math.min(PH-1,y+1)*PW+x;
-  let nx=(H(xl)-H(xr))*6,ny=(H(yd)-H(yu))*6,nz=1;const m=Math.hypot(nx,ny,nz);const i=k*4;d[i]=(nx/m*.5+.5)*255;d[i+1]=(ny/m*.5+.5)*255;d[i+2]=(nz/m*.5+.5)*255;d[i+3]=255;}
- g.putImageData(im,0,0);return c;}
-export function roughMap(){const {land}=bake();const c=document.createElement('canvas');c.width=TW;c.height=TH;const g=c.getContext('2d'),im=g.createImageData(TW,TH),d=im.data;
- for(let k=0;k<TW*TH;k++){const v=land[k]<.42?125:land[k]<.48?170:235;d[k*4]=d[k*4+1]=d[k*4+2]=v;d[k*4+3]=255;}g.putImageData(im,0,0);return c;}
-export function landAt(id){const {land}=bake(),r=byId(id),x=Math.round((r.lon/360+.5)*TW)%TW,y=Math.round((.5-r.lat/180)*TH);return land[y*TW+x];}
-export function makeGlobe(host,{onPick}={}){const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(1.5,devicePixelRatio||1));R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;
+import {TW,TH,PW,PH,bake,setBase,paintRGBA,normalRGBA,roughRGBA,cloudRGBA,landAt} from './globepaint.mjs';
+import GLOBESRC from './globeworker.gen.txt';
+export {landAt};
+// 10.41: the expensive procedural textures (region bake, 2048x1024 detail, colour, normal and roughness maps) are
+// computed in a worker. World War warms it up while the nation picker is open, so the main thread no longer stalls
+// for seconds; the synchronous path below stays as a fallback when workers are unavailable.
+const toCanvas=(d,w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').putImageData(new ImageData(d,w,h),0,0);return c;};
+export function paint(own,hi){return toCanvas(paintRGBA(own,hi),PW,PH);}
+let NMC=null,RMC=null,P0=null,CLC=null,paintSeq=0;
+export function normalMap(){return NMC||(NMC=toCanvas(normalRGBA(),PW,PH));}
+export function roughMap(){return RMC||(RMC=toCanvas(roughRGBA(),TW,TH));}
+let GW=null,GWP=null,gwSeq=0;const gwCb={};
+function gw(){if(GW!==null)return GW;try{GW=new Worker(URL.createObjectURL(new Blob([GLOBESRC],{type:'text/javascript'})));GW.onmessage=e=>{const m=e.data,f=gwCb[m.id];delete gwCb[m.id];f&&f(m);};GW.onerror=()=>{GW=false;for(const k in gwCb){const f=gwCb[k];delete gwCb[k];f(null);}};}catch(e){GW=false;}return GW;}
+function ask(msg,tr){const w=gw();if(!w)return Promise.resolve(null);return new Promise(r=>{const id=++gwSeq;gwCb[id]=r;w.postMessage({...msg,id},tr||[]);});}
+// warm-up: resolves once the base maps exist on the main thread (or immediately if the worker is unavailable)
+export function prep(){if(GWP)return GWP;return GWP=ask({t:'init'}).then(m=>{if(!m)return false;setBase({land:m.land,near:m.near});NMC=toCanvas(m.n,PW,PH);RMC=toCanvas(m.r,TW,TH);P0=toCanvas(m.p,PW,PH);CLC=toCanvas(m.c,512,256);return true;});}
+export const ready=()=>!!(NMC&&RMC);
+function paintAsync(own,hi){return ask({t:'paint',own:own||null,hi:hi?[...hi]:null}).then(m=>m?toCanvas(m.p,PW,PH):paint(own,hi));}
+const tiny=(r,g,b,a=255)=>toCanvas(new Uint8ClampedArray([r,g,b,a]),1,1);
+export function makeGlobe(host,{onPick}={}){prep();const pend=!ready()&&GW!==false;// worker still painting: start with flat stand-ins, swap when it delivers
+ const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.debug.checkShaderErrors=!!window.__glDebug;R.setPixelRatio(Math.min(1.5,devicePixelRatio||1));R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;
  host.appendChild(R.domElement);const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(36,1,.1,100);C.position.set(0,1.1,3.6);
  const ctl=new OrbitControls(C,R.domElement);ctl.enableDamping=true;ctl.enablePan=false;ctl.minDistance=1.9;ctl.maxDistance=6;ctl.rotateSpeed=.5;ctl.autoRotate=true;ctl.autoRotateSpeed=.35;
  const sun=new THREE.DirectionalLight(0xfff2e0,2.8);sun.position.set(4,2,3);const amb=new THREE.AmbientLight(0x6080a0,.3);S.add(sun,amb);
- const tex=new THREE.CanvasTexture(paint());tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;const nmt=new THREE.CanvasTexture(normalMap());
- const earth=new THREE.Mesh(new THREE.SphereGeometry(1,160,112),new THREE.MeshStandardMaterial({map:tex,roughness:1,metalness:0,normalMap:nmt,normalScale:new THREE.Vector2(.8,.8),roughnessMap:new THREE.CanvasTexture(roughMap())}));S.add(earth);
+ const tex=new THREE.CanvasTexture(pend?tiny(22,58,96):(P0||paint()));tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;const nmt=new THREE.CanvasTexture(pend?tiny(128,128,255):normalMap());
+ const earth=new THREE.Mesh(new THREE.SphereGeometry(1,160,112),new THREE.MeshStandardMaterial({map:tex,roughness:1,metalness:0,normalMap:nmt,normalScale:new THREE.Vector2(.8,.8),roughnessMap:new THREE.CanvasTexture(pend?tiny(200,200,200):roughMap())}));S.add(earth);
  const ATU={sunW:{value:new THREE.Vector3(1,0,0)}};
  const atm=new THREE.Mesh(new THREE.SphereGeometry(1.075,96,64),new THREE.ShaderMaterial({side:THREE.BackSide,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:ATU,
   vertexShader:'varying vec3 n;varying vec3 v;varying vec3 wn;void main(){n=normalize(normalMatrix*normal);wn=normalize((modelMatrix*vec4(normal,0.)).xyz);vec4 p=modelViewMatrix*vec4(position,1.);v=normalize(-p.xyz);gl_Position=projectionMatrix*p;}',
@@ -74,11 +47,11 @@ export function makeGlobe(host,{onPick}={}){const R=new THREE.WebGLRenderer({ant
   for(const r of REGIONS){const R=rng2(r.id),x=X(r)+12,y=Y(r)+30,big=r.terr==='urban',n=big?700:own?.[r.id]?380:240,sp=big?44:30;
    const gr=g.createRadialGradient(x,y,0,x,y,sp*1.3);gr.addColorStop(0,big?'rgba(255,190,110,.38)':'rgba(255,180,100,.22)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-sp*1.4,y-sp*1.4,sp*2.8,sp*2.8);
    for(let c=0;c<(big?5:3);c++){const cx=x+(R()-.5)*sp*1.2,cy=y+(R()-.5)*sp*.9;for(let i=0;i<n/(big?5:3);i++){const a=R()*6.283,d=Math.pow(R(),1.8)*sp*.55;g.fillStyle=`rgba(255,${180+R()*60|0},${100+R()*60|0},${.22+R()*.5})`;const z=R()<.15?2.2:1.3;g.fillRect(cx+Math.cos(a)*d,cy+Math.sin(a)*d*.85,z,z);}}}
-  {const {land}=bake(),R=rng2('towns');for(let t=0;t<2600;t++){const u=R(),v=R();const lx=Math.floor(u*TW),ly=Math.floor((.12+v*.76)*TH);if(land[ly*TW+lx]<.45)continue;const x=u*2048,y=(.12+v*.76)*1024;g.fillStyle=`rgba(255,${170+R()*70|0},${90+R()*60|0},${.25+R()*.5})`;const z=R()<.1?2:1.2;g.fillRect(x,y,z,z);if(R()<.08){const gr=g.createRadialGradient(x,y,0,x,y,7);gr.addColorStop(0,'rgba(255,180,100,.22)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-7,y-7,14,14);}}}
+  if(!pend||ready()){const {land}=bake(),R=rng2('towns');for(let t=0;t<2600;t++){const u=R(),v=R();const lx=Math.floor(u*TW),ly=Math.floor((.12+v*.76)*TH);if(land[ly*TW+lx]<.45)continue;const x=u*2048,y=(.12+v*.76)*1024;g.fillStyle=`rgba(255,${170+R()*70|0},${90+R()*60|0},${.25+R()*.5})`;const z=R()<.1?2:1.2;g.fillRect(x,y,z,z);if(R()<.08){const gr=g.createRadialGradient(x,y,0,x,y,7);gr.addColorStop(0,'rgba(255,180,100,.22)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-7,y-7,14,14);}}}
   g.globalCompositeOperation='source-over';ltex.needsUpdate=true;}
  function rng2(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return()=>{h^=h<<13;h>>>=0;h^=h>>17;h^=h<<5;h>>>=0;return h/4294967296;};}
  lights(null);
- const cc=document.createElement('canvas');cc.width=512;cc.height=256;{const g=cc.getContext('2d'),im=g.createImageData(512,256);for(let y=0;y<256;y++){const la=(.5-y/256)*Math.PI;for(let x=0;x<512;x++){const lo=(x/512-.5)*2*Math.PI,cx=Math.cos(la)*Math.cos(lo),cy=Math.sin(la),cz=-Math.cos(la)*Math.sin(lo);const v=Math.max(0,fbm(cx*2.5+40,cy*4+40,cz*2.5+40)-.48)*3.2,i=(y*512+x)*4;im.data[i]=im.data[i+1]=im.data[i+2]=255;im.data[i+3]=Math.min(255,v*255);}}g.putImageData(im,0,0);}
+ const cc=pend?tiny(255,255,255,0):CLC||(CLC=toCanvas(cloudRGBA(),512,256));
  const ctex=new THREE.CanvasTexture(cc);ctex.colorSpace=THREE.SRGBColorSpace;const clouds=new THREE.Mesh(new THREE.SphereGeometry(1.012,72,48),new THREE.MeshStandardMaterial({map:ctex,transparent:true,depthWrite:false,roughness:1,opacity:.55}));earth.add(clouds);
  const wxg=new THREE.Group();earth.add(wxg);
  {const g=new THREE.BufferGeometry(),p=[];const r=Math.random;for(let i=0;i<2500;i++){const u=r()*2-1,t=r()*Math.PI*2,s=Math.sqrt(1-u*u),d=30+r()*20;p.push(s*Math.cos(t)*d,u*d,s*Math.sin(t)*d);}
@@ -91,8 +64,11 @@ export function makeGlobe(host,{onPick}={}){const R=new THREE.WebGLRenderer({ant
  const arcs=new THREE.Group();earth.add(arcs);
  function arcLine(a,b,col,op){const p=new THREE.Vector3(...vec(a)),q=new THREE.Vector3(...vec(b)),pts=[];for(let i=0;i<=40;i++){const t=i/40,v=p.clone().lerp(q,t).normalize();v.multiplyScalar(1.004+Math.sin(t*Math.PI)*.1*p.distanceTo(q));pts.push(v);}
   return new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:col,transparent:true,opacity:op}));}
- let na=0,W=null,sel=null,tg=new Set(),raf=0,alive=true,last=performance.now();
- function set(w,targets){W=w;sunGoal=new THREE.Vector3(...sunVec(w));lights(w.own);tg=new Set(targets||[]);const c=paint(w.own,tg);tex.image=c;tex.needsUpdate=true;
+ let na=0,W=null,sel=null,tg=new Set(),raf=0,alive=true,paused=false,last=performance.now();
+ if(pend)prep().then(ok=>{if(!alive)return;if(!ok){NMC=RMC=P0=CLC=null;}// worker failed: fall back to the synchronous path
+  if(!paintSeq){tex.image=P0||paint();tex.needsUpdate=true;}else if(!GW){tex.image=paint(W?.own,tg);tex.needsUpdate=true;}
+  nmt.image=normalMap();nmt.needsUpdate=true;const rm=earth.material.roughnessMap;rm.image=roughMap();rm.needsUpdate=true;ctex.image=CLC||(CLC=toCanvas(cloudRGBA(),512,256));ctex.needsUpdate=true;lights(W?W.own:null);});
+ function set(w,targets){W=w;sunGoal=new THREE.Vector3(...sunVec(w));lights(w.own);tg=new Set(targets||[]);const pq=++paintSeq;if(GW){paintAsync(w.own,tg).then(c=>{if(pq===paintSeq&&alive){tex.image=c;tex.needsUpdate=true;}});}else{tex.image=paint(w.own,tg);tex.needsUpdate=true;}
   for(const r of REGIONS){const P=pins[r.id],n=w.own[r.id];P.m.color.set(WN[n]?.col||'#fff');P.m.emissive.set(n===w.player?'#3a3020':'#000');}
   arcs.clear();const mine=REGIONS.filter(r=>w.own[r.id]===w.player);for(const r of mine)for(const a of ADJ[r.id])if(tg.has(a))arcs.add(arcLine(r,byId(a),0xffd27a,.75));
   for(const r of REGIONS)for(const a of ADJ[r.id])if(+a.slice(1)>+r.id.slice(1)&&!(tg.has(a)&&w.own[r.id]===w.player)&&!(tg.has(r.id)&&w.own[a]===w.player))arcs.add(arcLine(r,byId(a),0x9fb8d0,.12));
@@ -110,7 +86,7 @@ export function makeGlobe(host,{onPick}={}){const R=new THREE.WebGLRenderer({ant
   const b=R.domElement.getBoundingClientRect();return{x:(p.x+1)/2*b.width,y:(1-p.y)/2*b.height,front,fd};}
  function resize(){const w=host.clientWidth||1,h=host.clientHeight||1;R.setSize(w,h,false);R.domElement.style.width='100%';R.domElement.style.height='100%';C.aspect=w/h;C.updateProjectionMatrix();}
  const ro=new ResizeObserver(resize);ro.observe(host);resize();let onFrame=null;
- function loop(t){if(!alive)return;raf=requestAnimationFrame(loop);const raw=Math.min(1,Math.max(0,(t-last)/1000)),dt=Math.min(.1,raw);last=t;if(document.hidden)return;
+ function loop(t){if(!alive||paused){raf=0;return;}raf=requestAnimationFrame(loop);const raw=Math.min(1,Math.max(0,(t-last)/1000)),dt=Math.min(.1,raw);last=t;if(document.hidden)return;
   // camera settling runs on wall-clock time (raw dt) and the orbit damping is scaled per frame, so the globe comes to rest
   // just as fast on a slow PC as on a fast one instead of creeping for many seconds at low frame rates
   ctl.dampingFactor=Math.min(.6,1-Math.pow(.95,raw*60));
@@ -118,5 +94,8 @@ export function makeGlobe(host,{onPick}={}){const R=new THREE.WebGLRenderer({ant
   const pulse=.5+.5*Math.sin(t/260);for(const r of REGIONS){const P=pins[r.id],on=tg.has(r.id)||sel===r.id;P.ring.material.opacity=on?(sel===r.id?.95:.35+.5*pulse):0;P.ring.scale.setScalar(sel===r.id?1.15:1+.25*pulse);P.o.scale.setScalar(sel===r.id?1.35:1);}
   R.render(S,C);onFrame&&onFrame(t);}
  raf=requestAnimationFrame(loop);
- return{get allies(){return na;},get dipArcs(){return arcs.children.filter(l=>l.userData.ally||l.userData.trade||l.userData.sanc).length;},set,focus,get sun(){return SUN.toArray();},screen,pickAt,get sel(){return sel;},set onFrame(f){onFrame=f;},renderer:R,scene:S,camera:C,earth,
-  dispose(){alive=false;cancelAnimationFrame(raf);ro.disconnect();ctl.dispose();S.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&o.material.dispose();});tex.dispose();R.dispose();R.domElement.remove();}};}
+ return{get allies(){return na;},get dipArcs(){return arcs.children.filter(l=>l.userData.ally||l.userData.trade||l.userData.sanc).length;},set,focus,get sun(){return SUN.toArray();},
+  // 10.41: World War keeps one globe for the session; closing pauses it so returning from a battle does not rebuild
+  // the WebGL context, textures and shaders (that rebuild froze the game for many seconds on every return)
+  pause(){paused=true;if(raf){cancelAnimationFrame(raf);raf=0;}},resume(){if(!paused)return;paused=false;last=performance.now();if(!raf)raf=requestAnimationFrame(loop);},get paused(){return paused;},screen,pickAt,get sel(){return sel;},set onFrame(f){onFrame=f;},renderer:R,scene:S,camera:C,earth,
+  dispose(){alive=false;cancelAnimationFrame(raf);ro.disconnect();ctl.dispose();S.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&o.material.dispose();});tex.dispose();R.dispose();R.forceContextLoss?.();R.domElement.remove();}};}

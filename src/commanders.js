@@ -7,6 +7,9 @@ import {pick as RPICK} from './radio.mjs';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {cmdGeoFor,chairFor} from './blender-cmd.js';
+// 10.41: portraits and lip-sync frames are pre-rendered at build time (tools/bake-portraits.mjs) for both art modes,
+// so menus, World War and match comms no longer render commanders at runtime (that cost 1-3 s per face on slow GPUs).
+import BAKED from './portraits-data.mjs';
 // 10.36: art switch — 'blender' uses Blender 5.3 meshes bound to this same rig; 'voxel' keeps the procedural geometry.
 export const CMD_ART={mode:'blender'};
 
@@ -337,7 +340,7 @@ const phold=k=>PH[k]||(PH[k]='data:image/svg+xml,'+encodeURIComponent(`<svg xmln
 function pump(){PQT=0;const k=PQ.shift();if(!k)return;const [f,z]=k.split('|');const u=renderPortrait(f,+z);const ph=PH[k];
  if(u&&ph){for(const im of document.querySelectorAll('img'))if(im.getAttribute('src')===ph)im.src=u;for(const e of document.querySelectorAll('[style*="background-image"]'))if(e.style.backgroundImage.includes(ph))e.style.backgroundImage=`url(${u})`;}
  if(PQ.length)PQT=setTimeout(pump,40);}
-export function portrait(fac,size=112){const key=fac+'|'+size;if(PCACHE[key]!=null)return PCACHE[key]||'';if(!PQ.includes(key))PQ.push(key);if(!PQT)PQT=setTimeout(pump,400);return phold(key);}
+export function portrait(fac,size=112){const key=fac+'|'+size;const bk=BAKED[CMD_ART.mode+'|'+key];if(bk)return bk;if(PCACHE[key]!=null)return PCACHE[key]||'';if(!PQ.includes(key))PQ.push(key);if(!PQT)PQT=setTimeout(pump,400);return phold(key);}
 export const portraitsPending=()=>PQ.length;
 function renderPortrait(fac,size=112){const key=fac+'|'+size;if(PCACHE[key]!=null)return PCACHE[key];let c=null;try{const P=prt(size);
   c=new Cmd(fac,1,{chair:[0x333333,0x222222],talk:()=>false});c.chair.visible=false;P.sc.add(c.root);c.place(new THREE.Vector3(),0,.27);for(let i=0;i<30;i++)c.update(1/30,{center:new THREE.Vector3(0,.55,3),others:[],watch:null});
@@ -350,9 +353,15 @@ export function cmdGeo(fac,look){let F=FACS[fac];if(!F)return null;if(look){cons
 
 // 10.13 animated portraits: the same head rendered with the jaw at 4 openings plus a blink, for lip-synced comms portraits
 const PFCACHE={};
-export function portraitFrames(fac,size=128){if(PFCACHE[fac])return PFCACHE[fac];const out=[];try{const cv=document.createElement('canvas');cv.width=cv.height=size;const r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true});r.outputColorSpace=THREE.SRGBColorSpace;
+export function portraitFrames(fac,size=128){const bk=BAKED[CMD_ART.mode+'|'+fac+'|f'+size];if(bk)return bk;if(PFCACHE[fac])return PFCACHE[fac];return PFCACHE[fac]=portraitFramesRaw(fac,size);}
+function portraitFramesRaw(fac,size){const out=[];try{const cv=document.createElement('canvas');cv.width=cv.height=size;const r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true});r.outputColorSpace=THREE.SRGBColorSpace;
   const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xfff4e0,0x384050,2.2));const d=new THREE.DirectionalLight(0xffffff,2.2);d.position.set(1,2,3);sc.add(d);
   const c=new Cmd(fac,1,{chair:[0x333333,0x222222],talk:()=>false});c.chair.visible=false;sc.add(c.root);c.place(new THREE.Vector3(),0,.27);const ctx={center:new THREE.Vector3(0,.55,3),others:[],watch:null};for(let i=0;i<30;i++)c.update(1/30,ctx);
   c.blinkAt=1e9;const hp=c.B.head.getWorldPosition(new THREE.Vector3());const cam=new THREE.PerspectiveCamera(30,1,.05,10);cam.position.set(hp.x+.12,hp.y+.12,hp.z+.62);cam.lookAt(hp.x,hp.y+.08,hp.z);
-  const pose=(jaw,lid)=>{const s=c.sp;for(const [k,v] of [['jaw',jaw],['lid',lid]])if(s[k]){s[k].v=v;s[k].t=v;}c.update(1e-4,ctx);if(s.jaw)s.jaw.v=jaw;if(s.lid)s.lid.v=lid;c.update(1e-4,ctx);c.B.jaw.rotation.x=jaw*.35;r.render(sc,cam);out.push(cv.toDataURL());};
-  for(const j of [0,.33,.66,1])pose(j,0);pose(0,1);c.dispose();r.dispose();r.forceContextLoss?.();}catch(e){}return PFCACHE[fac]=out;}
+  const pose=(jaw,lid)=>{const s=c.sp;for(const [k,v] of [['jaw',jaw],['lid',lid]])if(s[k]){s[k].v=v;s[k].t=v;}c.update(1e-4,ctx);if(s.jaw)s.jaw.v=jaw;if(s.lid)s.lid.v=lid;c.update(1e-4,ctx);c.B.jaw.rotation.x=jaw*.35;r.render(sc,cam);out.push(cv.toDataURL('image/webp',.9));};
+  for(const j of [0,.33,.66,1])pose(j,0);pose(0,1);c.dispose();r.dispose();r.forceContextLoss?.();}catch(e){}return out;}
+
+// build-time baker (called by tools/bake-portraits.mjs through __dbg.bakePortraits): renders every face fresh
+export function bakeAll(modes=['blender','voxel'],sizes=[112],frameSizes=[160]){const out={},m0=CMD_ART.mode;
+ try{for(const m of modes){CMD_ART.mode=m;for(const f of Object.keys(FACS)){for(const z of sizes){delete PCACHE[f+'|'+z];out[m+'|'+f+'|'+z]=renderPortrait(f,z);delete PCACHE[f+'|'+z];}
+  for(const z of frameSizes){delete PFCACHE[f];const fr=portraitFramesRaw(f,z);out[m+'|'+f+'|f'+z]=fr;delete PFCACHE[f];}}}}finally{CMD_ART.mode=m0;}return out;}

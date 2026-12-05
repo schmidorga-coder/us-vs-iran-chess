@@ -34,5 +34,5 @@ await p.click('#endnext');await wf(()=>document.querySelector('#world.on'));awai
 ok(await E(t=>__dbg.world().state.own[t]==='us',tgt),'won region turns to your colour on the globe');
 ok(await E(()=>__dbg.world().state.won.length===1&&!!localStorage.getItem('usir.world.auto')),'campaign autosaves');
 while(await p.locator('#gwstory.on').count()){if(await p.locator('#gwsnext').isVisible())await p.click('#gwsnext');else await p.click('.gwsopt >> nth=0');await sleep(250);}
-await p.click('#gwexit');await sleep(600);ok(await E(()=>!document.querySelector('#world.on')&&!document.querySelector('#gwglobe canvas')),'exit disposes the globe');
+await p.click('#gwexit');await sleep(600);ok(await E(()=>!document.querySelector('#world.on')&&(!document.querySelector('#gwglobe canvas')||!!(window.__gwGlobe&&__gwGlobe()&&__gwGlobe().paused))),'exit releases the globe (disposed, or kept paused with its render loop stopped since 10.41)');
 ok(!errs.length,'no page errors '+errs.join('|'));await b.close();

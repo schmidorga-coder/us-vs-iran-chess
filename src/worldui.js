@@ -1,7 +1,7 @@
 import {makeCloud,platformBackend} from './cloudsave.mjs';
 // World War overlay: globe campaign. game.js only plays the battles (same host contract as the War Room).
 import * as W from './world.mjs';import * as DP from './diplo.mjs';import * as LT from './linked.mjs';import * as LV from './living.mjs';import * as WO from './worldorder.mjs';import EV from './era-voice.js';import NV from './news-voice.js';
-import {makeGlobe} from './globe.js';import * as ART from './art102.js';
+import {makeGlobe,prep as prepGlobe} from './globe.js';import * as ART from './art102.js';
 import * as S from './wstory.mjs';
 import SVOICE from './wstory-voice.js';
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -166,10 +166,11 @@ function labels(){if(!G||!w)return;const box=$('gwlabels');if(!box.children.leng
  let i=0;for(const s of box.children){const p=P[i],id=s.dataset.id;s.style.transform=`translate(${p.x}px,${p.y}px) translate(-50%,-100%)`;s.style.opacity=vis[i++];s.dataset.a=w.army?.[id]??'';s.dataset.wx=W.WXFX[W.wxAt(w,id)].ic;s.dataset.tod=W.todAt(w,id);s.className=(ui.sel===id?'on ':'')+(w.own[id]===w.player?'mine':'');}}
 // 10.40: from the menu the nation picker paints first and the globe (its own WebGL context) is built right after,
 // instead of the click blocking until the globe's shaders compile.
-const mkG=()=>{if(!G&&$('world')?.classList.contains('on')){G=makeGlobe($('gwglobe'),{onPick:pick});G.onFrame=labels;}};
+window.__gwGlobe=()=>G&&{paused:G.paused};
+const mkG=()=>{if(!$('world')?.classList.contains('on'))return;if(!G){G=makeGlobe($('gwglobe'),{onPick:pick});G.onFrame=labels;}else G.resume();};
 function open(lazy){mount();document.body.classList.add('inworld');$('world').classList.add('on');window.__skipR=true;
- if(!G){if(lazy)setTimeout(mkG,50);else mkG();}}
-function close(keep){$('world')?.classList.remove('on');document.body.classList.remove('inworld');window.__skipR=false;if(G){G.dispose();G=null;$('gwlabels').innerHTML='';}}
+ if(!G){prepGlobe();if(lazy)setTimeout(mkG,50);else mkG();}else G.resume();}
+function close(keep){$('world')?.classList.remove('on');document.body.classList.remove('inworld');window.__skipR=false;if(G)G.pause();}
 const API={start(){open(true);w=null;chooser();},
  result(sub,segs){if(w?.lt?.pend){const res=/VICTORY|COMPLETE/.test(sub)?'win':/DEFEAT|FAILED/.test(sub)?'loss':'draw';w.lastLt=LT.resolve(w,res);ui.tab='lt';save();return true;}if(!w?.pend)return false;const res=/VICTORY|COMPLETE/.test(sub)&&!/TEAM DEFEAT/.test(sub)?'win':/DEFEAT|FAILED/.test(sub)?'loss':'draw';const foe0=w.own[w.pend];W.award(w,segs,res);w.lastRes=W.resolve2(w,res);LV.remember(w,foe0,w.player,res==='win'?'took':'attacked');save();return true;},
  back(){open();if(w.promos?.length){ui.tab='vets';ui.sel=null;}else if(w.lastLt){ui.sel=null;w.lastLt=null;}else ui.sel=w.lastRes?.id||null;draw();if(ui.sel)G.focus(ui.sel);const o=W.over(w);if(o)overMsg(o);else beat({lost:false});},

@@ -17,6 +17,7 @@ const E=(f,a)=>p.evaluate(f,a),sleep=ms=>p.waitForTimeout(ms),wf=(f,a,t=90000)=>
 const shot=n=>p.screenshot({path:`/workspace/m21-${n}.jpg`,type:'jpeg',quality:85,timeout:120000});
 try{
 await p.goto('file://'+process.cwd()+'/'+(process.env.GAME||'game.html')+'#menu',{timeout:180000});await wf(()=>window.__ready,null,180000);await sleep(1500);
+await E(()=>window.__m4r&&__m4r('mbext'));await sleep(400);
 const mb=await E(()=>{const b=document.getElementById('mbext'),r=b.getBoundingClientRect();return {vis:b.offsetParent!==null,bottom:r.bottom,quit:document.getElementById('mquit').getBoundingClientRect().bottom};});
 ok(mb.vis&&mb.bottom<720,'Extras entry is on the main menu and on screen');
 await (await p.evaluate(i=>window.__m4r&&__m4r(i),'mbext'),p).click('#mbext');await sleep(700);ok(await E(()=>document.getElementById('mext').classList.contains('on')&&document.querySelectorAll('#xgrid .mpc').length>=1),'Extras hub opens with feature cards');

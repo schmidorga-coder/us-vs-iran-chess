@@ -1,11 +1,11 @@
 // 2.0 Academy: endgame drills with par, stars and ranks
 import {chromium} from 'playwright';
 let P=0,F=0;const ok=(c,m)=>{c?P++:F++;console.log((c?'PASS ':'FAIL ')+m);};
-const b=await chromium.launch({args:['--use-angle=swiftshader','--autoplay-policy=no-user-gesture-required']});const p=await b.newPage({viewport:{width:1600,height:900}});p.setDefaultTimeout(120000);
+const b=await chromium.launch({args:['--use-angle=swiftshader','--autoplay-policy=no-user-gesture-required']});const p=await b.newPage({viewport:{width:1600,height:900}});await p.addInitScript(()=>{localStorage.setItem('usir.first','1');localStorage.setItem('usir.tutDone','1');});p.setDefaultTimeout(120000);
 const errs=[];p.on('pageerror',e=>errs.push(e.message));const s=ms=>p.waitForTimeout(ms);const E=(f,a)=>p.evaluate(f,a);
 await p.goto('file://'+process.cwd()+'/'+(process.env.GAME||'game.html')+'#menu');await p.waitForFunction(()=>window.__ready,null,{timeout:180000});await p.mouse.click(5,5);await s(1500);
 await E(()=>{localStorage.removeItem('usir.academy');__dbg.setOpt('cine',false);__dbg.setOpt('cmd',false);});
-ok(await p.locator('#mbacad').isVisible(),'Academy entry on the main menu');
+await E(()=>window.__m4r&&__m4r('mbacad'));await s(400);ok(await p.locator('#mbacad').isVisible(),'Academy entry on the main menu');
 await (await p.evaluate(i=>window.__m4r&&__m4r(i),'mbacad'),p).click('#mbacad');await s(900);
 ok(await E(()=>document.getElementById('macad').classList.contains('on')),'Academy pane opens');
 const L=await E(()=>({cards:document.querySelectorAll('#aclist .aco').length,cats:document.querySelectorAll('#aclist .acc').length,rank:document.getElementById('acrank')?.textContent,brief:document.querySelector('#acbrief h3')?.textContent,mini:document.querySelectorAll('#acbrief .mini b').length}));

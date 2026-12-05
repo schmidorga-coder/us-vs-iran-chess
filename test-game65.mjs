@@ -20,7 +20,7 @@ await E(()=>__dbg.setOpt('lang','de'));await s(800);
 ok(await E(()=>document.documentElement.lang==='de'),'html lang attribute is de');
 const menuTxt=await E(()=>document.body.innerText);ok(/NEUES SPIEL|Neues Spiel/.test(menuTxt)&&!/\bSETTINGS\b/.test(menuTxt),'main menu shows German labels');
 const ovf=async()=>E(()=>[...document.querySelectorAll('.b,button')].filter(e=>e.offsetParent&&e.scrollWidth>e.clientWidth+2&&getComputedStyle(e).overflow!=='visible').map(e=>e.textContent.trim().slice(0,30)));
-for(const id of ['#mbacad','#mbprog','#mbdaily','#mcamp','#mmp']){await E(()=>__dbg.menu());await s(400);const el=await p.$(id);if(!el){ok(false,'menu button '+id);continue;}await el.click();await s(1000);
+for(const id of ['#mbacad','#mbprog','#mbdaily','#mcamp','#mmp']){await E(()=>__dbg.menu());await s(400);await E(i=>window.__m4r&&__m4r(i),id.slice(1));await s(300);const el=await p.$(id);if(!el){ok(false,'menu button '+id);continue;}await el.click();await s(1000);
  const o=await ovf();ok(o.length===0,'no clipped buttons on '+id+' in German '+JSON.stringify(o));}
 await E(()=>__dbg.menu());await s(400);await (await p.evaluate(i=>window.__m4r&&__m4r(i),'mplay'),p).click('#mplay');await s(1200);
 const st=await E(()=>{const r=[...document.querySelectorAll('#start .srow')].filter(e=>e.offsetParent).map(e=>e.getBoundingClientRect().bottom);return {max:Math.max(...r),h:innerHeight,txt:document.getElementById('start').innerText,

@@ -1,6 +1,6 @@
 {
   "name": "us-iran-chess-server",
-  "version": "10.40.1",
+  "version": "10.41.0",
   "private": true,
   "type": "module",
   "description": "Matchmaking, relay, ratings and spectator server for US vs IRAN Chess",
