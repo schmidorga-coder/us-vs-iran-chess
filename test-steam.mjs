@@ -1,0 +1,11 @@
+import fs from 'fs';import {execSync} from 'child_process';let ok=0,bad=0;const t=(n,c)=>{c?ok++:bad++;console.log((c?'PASS ':'FAIL ')+n)};
+const dim=f=>execSync(`python3 -c "from PIL import Image;i=Image.open('${f}');print(i.size[0],i.size[1],i.mode)"`).toString().trim();
+for(const [f,w,h] of [['header_capsule',920,430],['small_capsule',462,174],['main_capsule',1232,706],['vertical_capsule',748,896],['library_capsule',600,900],['library_hero',3840,1240],['library_logo',1280,720],['page_background',1438,810]])t(f+' size',dim(`steam/store/${f}.png`).startsWith(`${w} ${h}`));
+t('logo transparent',dim('steam/store/library_logo.png').endsWith('RGBA'));
+const A=JSON.parse(fs.readFileSync('steam/ach.json'));const csv=fs.readFileSync('steam/achievements.csv','utf8').trim().split('\n');t('csv rows',csv.length==A.length+1);
+t('icons',A.every(a=>fs.existsSync(`steam/achievements/ACH_${a.id.toUpperCase()}.jpg`)&&fs.existsSync(`steam/achievements/ACH_${a.id.toUpperCase()}_locked.jpg`)));
+t('screenshots>=5',fs.readdirSync('steam/screenshots').length>=5);
+const pr=execSync('ffprobe -v error -show_entries stream=codec_type,width,height:format=duration -of json steam/trailer.mp4').toString();const P=JSON.parse(pr);
+t('trailer 1080p',P.streams.some(s=>s.width==1920&&s.height==1080));t('trailer audio',P.streams.some(s=>s.codec_type=='audio'));t('trailer >=30s',+P.format.duration>=30);
+t('vdf placeholders',fs.readFileSync('steam/depot/app_build.vdf','utf8').includes('APP_ID_PLACEHOLDER'));
+console.log(ok+'/'+(ok+bad));process.exit(bad?1:0);

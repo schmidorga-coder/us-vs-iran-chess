@@ -1,0 +1,14 @@
+# Server + Caddy (automatic HTTPS). Set DOMAIN in .env, then: docker compose up -d
+services:
+  usir:
+    build: ..
+    restart: unless-stopped
+    volumes: [usir-data:/data]
+    environment: [HOST=0.0.0.0, PORT=8787, DATA=/data]
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment: [DOMAIN=${DOMAIN}]
+    volumes: [./Caddyfile:/etc/caddy/Caddyfile:ro, caddy-data:/data]
+volumes: { usir-data: {}, caddy-data: {} }

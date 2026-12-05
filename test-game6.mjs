@@ -1,0 +1,27 @@
+import {chromium} from 'playwright';
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required']});
+const ctx=await b.newContext({viewport:{width:1280,height:720}});const p=await ctx.newPage();p.setDefaultTimeout(120000);
+const errs=[];p.on('console',m=>{if(['error','warning'].includes(m.type()))errs.push(m.type()+': '+m.text())});p.on('pageerror',e=>errs.push('pageerror: '+e.message));
+const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};const sleep=ms=>p.waitForTimeout(ms);
+await p.goto('file://'+process.cwd()+'/game.html#menu');await p.waitForFunction(()=>window.__ready,null,{timeout:180000});await sleep(800);
+await p.mouse.click(5,5);await sleep(1500);
+let a=await p.evaluate(()=>__dbg.aud());ok(a&&a.ctx==='running','audio context running '+a?.ctx);ok(a.music==='menu','menu music plays in menu');
+await p.hover('#mbset');await (await p.evaluate(i=>window.__m4r&&__m4r(i),'mbset'),p).click('#mbset');await sleep(300);a=await p.evaluate(()=>__dbg.aud());ok(a.stats['ui:hover']>0&&a.stats['ui:select']>0,'menu UI sounds '+JSON.stringify(a.stats));
+await p.evaluate(()=>{__dbg.setOpt('voice',.35);__dbg.setOpt('ui',.5);__dbg.setOpt('music',1);__dbg.setOpt('sfx',.5);});
+let g=await p.evaluate(()=>__dbg.gfx());a=await p.evaluate(()=>__dbg.aud());
+ok(Math.abs(a.voice-.49)<.01&&Math.abs(a.ui-.4)<.01&&Math.abs(g.mus-.55)<.01&&g.sfx===.5,'voice/ui/music/sfx buses follow sliders '+JSON.stringify([a.voice,a.ui,g.mus,g.sfx]));
+await p.evaluate(()=>__dbg.setOpt('talk',false));a=await p.evaluate(()=>__dbg.aud());ok(a.voice===0,'speech off mutes voice bus');await p.evaluate(()=>__dbg.setOpt('talk',true));
+// voices decode for all nations
+const vr=await p.evaluate(async()=>{const A=__dbg.cmd?null:null;return null;});
+await p.evaluate(()=>{__dbg.menu();});await p.keyboard.press('Escape');await sleep(200);
+await p.evaluate(()=>document.querySelector('#mplay').click());await sleep(600);await p.evaluate(()=>document.querySelector('#begin').click());await sleep(2500);
+a=await p.evaluate(()=>__dbg.aud());ok(a.music==='game','in-game music after BEGIN: '+a.music);
+const cl=async sq=>{const c=await p.evaluate(s=>__dbg.scr(s),sq);await p.mouse.click(c.x,c.y);await sleep(400);};
+await p.evaluate(()=>__dbg.setOpt('lvl',0));await cl('e2');await cl('e4');
+await p.waitForFunction(()=>__dbg.state().hist.length>=2&&!__dbg.state().busy,null,{timeout:480000,polling:300});await sleep(800);
+a=await p.evaluate(()=>__dbg.aud());const st=a.stats;ok((st.baton||0)+(st.lift||0)>0&&(st.place||0)+(st.lift||0)>0,'move sfx fired '+JSON.stringify(st));
+const vt=await p.evaluate(()=>__dbg.voiceTest());ok(vt.every(x=>x.ok),'every nation voice clip decodes+plays '+JSON.stringify(vt));
+a=await p.evaluate(()=>__dbg.aud());ok(a.stats['voice:played']>=4,'voice played count '+a.stats['voice:played']);
+await p.evaluate(()=>__dbg.sfxTest());a=await p.evaluate(()=>__dbg.aud());
+ok(['capture','chair','baton','sting:win','sting:loss','check'].every(k=>a.stats[k]>0),'all sfx kinds synthesize '+JSON.stringify(a.stats));
+ok(errs.filter(e=>!/AudioContext was not allowed/.test(e)).length===0,'console clean '+JSON.stringify(errs));await b.close();

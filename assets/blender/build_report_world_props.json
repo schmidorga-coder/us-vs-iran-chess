@@ -1,0 +1,573 @@
+[
+ {
+  "name": "tent_v0",
+  "slots": [
+   0,
+   1
+  ],
+  "bytes_raw": 83532,
+  "kind": "tent"
+ },
+ {
+  "name": "tent_v1",
+  "slots": [
+   0,
+   1
+  ],
+  "bytes_raw": 83532,
+  "kind": "tent"
+ },
+ {
+  "name": "tent_v2",
+  "slots": [
+   0,
+   1
+  ],
+  "bytes_raw": 83532,
+  "kind": "tent"
+ },
+ {
+  "name": "bunker_v0",
+  "slots": [
+   0
+  ],
+  "bytes_raw": 91840,
+  "kind": "bunker"
+ },
+ {
+  "name": "tower_v0",
+  "slots": [
+   0,
+   2
+  ],
+  "bytes_raw": 145576,
+  "kind": "tower"
+ },
+ {
+  "name": "palm_v0",
+  "slots": [
+   0
+  ],
+  "bytes_raw": 356472,
+  "kind": "palm"
+ },
+ {
+  "name": "palm_v1",
+  "slots": [
+   0
+  ],
+  "bytes_raw": 371592,
+  "kind": "palm"
+ },
+ {
+  "name": "palm_v2",
+  "slots": [
+   0
+  ],
+  "bytes_raw": 386712,
+  "kind": "palm"
+ },
+ {
+  "name": "pine_v0",
+  "slots": [
+   0
+  ],
+  "bytes_raw": 122272,
+  "kind": "pine"
+ },
+ {
+  "name": "pine_v1",
+  "slots": [
+   0
+  ],
+  "bytes_raw": 152560,
+  "kind": "pine"
+ },
+ {
+  "name": "pine_v2",
+  "slots": [
+   0
+  ],
+  "bytes_raw": 228284,
+  "kind": "pine"
+ },
+ {
+  "name": "pine_v3",
+  "slots": [
+   0
+  ],
+  "bytes_raw": 288860,
+  "kind": "pine"
+ },
+ {
+  "name": "jtree_v0",
+  "slots": [
+   0
+  ],
+  "bytes_raw": 258204,
+  "kind": "jtree"
+ },
+ {
+  "name": "jtree_v1",
+  "slots": [
+   0
+  ],
+  "bytes_raw": 258204,
+  "kind": "jtree"
+ },
+ {
+  "name": "jtree_v2",
+  "slots": [
+   0
+  ],
+  "bytes_raw": 258204,
+  "kind": "jtree"
+ },
+ {
+  "name": "sakura_v0",
+  "slots": [
+   0
+  ],
+  "bytes_raw": 326248,
+  "kind": "sakura"
+ },
+ {
+  "name": "sakura_v1",
+  "slots": [
+   0
+  ],
+  "bytes_raw": 341368,
+  "kind": "sakura"
+ },
+ {
+  "name": "tree_v0",
+  "slots": [
+   0
+  ],
+  "bytes_raw": 101552,
+  "kind": "tree"
+ },
+ {
+  "name": "tree_v1",
+  "slots": [
+   0
+  ],
+  "bytes_raw": 109288,
+  "kind": "tree"
+ },
+ {
+  "name": "tree_v2",
+  "slots": [
+   0
+  ],
+  "bytes_raw": 86064,
+  "kind": "tree"
+ },
+ {
+  "name": "fern_v0",
+  "slots": [
+   0
+  ],
+  "bytes_raw": 159920,
+  "kind": "fern"
+ },
+ {
+  "name": "fern_v1",
+  "slots": [
+   0
+  ],
+  "bytes_raw": 159920,
+  "kind": "fern"
+ },
+ {
+  "name": "rock_v0",
+  "slots": [
+   1
+  ],
+  "bytes_raw": 54128,
+  "kind": "rock"
+ },
+ {
+  "name": "rock_v1",
+  "slots": [
+   1
+  ],
+  "bytes_raw": 54128,
+  "kind": "rock"
+ },
+ {
+  "name": "rock_v2",
+  "slots": [
+   1
+  ],
+  "bytes_raw": 54128,
+  "kind": "rock"
+ },
+ {
+  "name": "iceberg_v0",
+  "slots": [
+   0
+  ],
+  "bytes_raw": 74348,
+  "kind": "iceberg"
+ },
+ {
+  "name": "iceberg_v1",
+  "slots": [
+   0
+  ],
+  "bytes_raw": 87624,
+  "kind": "iceberg"
+ },
+ {
+  "name": "iceberg_v2",
+  "slots": [
+   0
+  ],
+  "bytes_raw": 100876,
+  "kind": "iceberg"
+ },
+ {
+  "name": "igloo_v0",
+  "slots": [
+   0
+  ],
+  "bytes_raw": 62704,
+  "kind": "igloo"
+ },
+ {
+  "name": "ruin_v0",
+  "slots": [
+   1
+  ],
+  "bytes_raw": 379132,
+  "kind": "ruin"
+ },
+ {
+  "name": "ruin_v1",
+  "slots": [
+   1
+  ],
+  "bytes_raw": 507636,
+  "kind": "ruin"
+ },
+ {
+  "name": "ruin_v2",
+  "slots": [
+   1
+  ],
+  "bytes_raw": 500076,
+  "kind": "ruin"
+ },
+ {
+  "name": "column_v0",
+  "slots": [
+   1
+  ],
+  "bytes_raw": 115064,
+  "kind": "column"
+ },
+ {
+  "name": "column_v1",
+  "slots": [
+   1
+  ],
+  "bytes_raw": 115256,
+  "kind": "column"
+ },
+ {
+  "name": "column_v2",
+  "slots": [
+   1
+  ],
+  "bytes_raw": 115064,
+  "kind": "column"
+ },
+ {
+  "name": "rubble_v0",
+  "slots": [
+   0
+  ],
+  "bytes_raw": 114580,
+  "kind": "rubble"
+ },
+ {
+  "name": "rubble_v1",
+  "slots": [
+   0
+  ],
+  "bytes_raw": 114576,
+  "kind": "rubble"
+ },
+ {
+  "name": "barrier_v0",
+  "slots": [
+   0
+  ],
+  "bytes_raw": 46512,
+  "kind": "barrier"
+ },
+ {
+  "name": "lamp_v0",
+  "slots": [
+   0,
+   2
+  ],
+  "bytes_raw": 54972,
+  "kind": "lamp"
+ },
+ {
+  "name": "fence_v0",
+  "slots": [
+   0
+  ],
+  "bytes_raw": 189084,
+  "kind": "fence"
+ },
+ {
+  "name": "container_v0",
+  "slots": [
+   0
+  ],
+  "bytes_raw": 286904,
+  "kind": "container"
+ },
+ {
+  "name": "container_v1",
+  "slots": [
+   0
+  ],
+  "bytes_raw": 286904,
+  "kind": "container"
+ },
+ {
+  "name": "container_v2",
+  "slots": [
+   0
+  ],
+  "bytes_raw": 286904,
+  "kind": "container"
+ },
+ {
+  "name": "container_v3",
+  "slots": [
+   0
+  ],
+  "bytes_raw": 286904,
+  "kind": "container"
+ },
+ {
+  "name": "dome_v0",
+  "slots": [
+   0,
+   2
+  ],
+  "bytes_raw": 98984,
+  "kind": "dome"
+ },
+ {
+  "name": "dome_v1",
+  "slots": [
+   0,
+   2
+  ],
+  "bytes_raw": 123768,
+  "kind": "dome"
+ },
+ {
+  "name": "dome_v2",
+  "slots": [
+   0,
+   2
+  ],
+  "bytes_raw": 111376,
+  "kind": "dome"
+ },
+ {
+  "name": "antenna_v0",
+  "slots": [
+   0,
+   2
+  ],
+  "bytes_raw": 121796,
+  "kind": "antenna"
+ },
+ {
+  "name": "flag_v0",
+  "slots": [
+   0
+  ],
+  "bytes_raw": 205268,
+  "kind": "flag"
+ },
+ {
+  "name": "solar_v0",
+  "slots": [
+   0
+  ],
+  "bytes_raw": 91880,
+  "kind": "solar"
+ },
+ {
+  "name": "spike_v0",
+  "slots": [
+   1
+  ],
+  "bytes_raw": 69264,
+  "kind": "spike"
+ },
+ {
+  "name": "spike_v1",
+  "slots": [
+   1
+  ],
+  "bytes_raw": 103320,
+  "kind": "spike"
+ },
+ {
+  "name": "spike_v2",
+  "slots": [
+   1
+  ],
+  "bytes_raw": 137380,
+  "kind": "spike"
+ },
+ {
+  "name": "crystal_v0",
+  "slots": [
+   0,
+   2
+  ],
+  "bytes_raw": 83360,
+  "kind": "crystal"
+ },
+ {
+  "name": "crystal_v1",
+  "slots": [
+   0,
+   2
+  ],
+  "bytes_raw": 106068,
+  "kind": "crystal"
+ },
+ {
+  "name": "crystal_v2",
+  "slots": [
+   0,
+   2
+  ],
+  "bytes_raw": 128772,
+  "kind": "crystal"
+ },
+ {
+  "name": "pagoda_v0",
+  "slots": [
+   0,
+   2
+  ],
+  "bytes_raw": 304064,
+  "kind": "pagoda"
+ },
+ {
+  "name": "lantern_v0",
+  "slots": [
+   0,
+   2
+  ],
+  "bytes_raw": 77552,
+  "kind": "lantern"
+ },
+ {
+  "name": "torii_v0",
+  "slots": [
+   0
+  ],
+  "bytes_raw": 77464,
+  "kind": "torii"
+ },
+ {
+  "name": "shelf_v0",
+  "slots": [
+   0
+  ],
+  "bytes_raw": 621044,
+  "kind": "shelf"
+ },
+ {
+  "name": "shelf_v1",
+  "slots": [
+   0
+  ],
+  "bytes_raw": 673964,
+  "kind": "shelf"
+ },
+ {
+  "name": "candle_v0",
+  "slots": [
+   0,
+   2
+  ],
+  "bytes_raw": 146008,
+  "kind": "candle"
+ },
+ {
+  "name": "globe_v0",
+  "slots": [
+   0
+  ],
+  "bytes_raw": 161444,
+  "kind": "globe"
+ },
+ {
+  "name": "armchair_v0",
+  "slots": [
+   0
+  ],
+  "bytes_raw": 91828,
+  "kind": "armchair"
+ },
+ {
+  "name": "house_v0",
+  "slots": [
+   0,
+   2
+  ],
+  "bytes_raw": 112544,
+  "kind": "house"
+ },
+ {
+  "name": "house_v1",
+  "slots": [
+   0,
+   2
+  ],
+  "bytes_raw": 112544,
+  "kind": "house"
+ },
+ {
+  "name": "house_v2",
+  "slots": [
+   0,
+   2
+  ],
+  "bytes_raw": 112544,
+  "kind": "house"
+ },
+ {
+  "name": "house_v3",
+  "slots": [
+   0,
+   2
+  ],
+  "bytes_raw": 112544,
+  "kind": "house"
+ },
+ {
+  "name": "snowman_v0",
+  "slots": [
+   0
+  ],
+  "bytes_raw": 173792,
+  "kind": "snowman"
+ }
+]

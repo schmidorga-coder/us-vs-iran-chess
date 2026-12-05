@@ -1,0 +1,68 @@
+[
+ {
+  "name": "hq_floor_v0",
+  "slots": [
+   0
+  ],
+  "bytes_raw": 54112
+ },
+ {
+  "name": "hq_shell_v0",
+  "slots": [
+   0,
+   2
+  ],
+  "bytes_raw": 243892
+ },
+ {
+  "name": "hq_exit_v0",
+  "slots": [
+   0,
+   2
+  ],
+  "bytes_raw": 123876
+ },
+ {
+  "name": "hq_wardrobe_v0",
+  "slots": [
+   0
+  ],
+  "bytes_raw": 202016
+ },
+ {
+  "name": "hq_radio_v0",
+  "slots": [
+   0,
+   2
+  ],
+  "bytes_raw": 123000
+ },
+ {
+  "name": "hq_crate_v0",
+  "slots": [
+   0
+  ],
+  "bytes_raw": 99444
+ },
+ {
+  "name": "hq_crate_v1",
+  "slots": [
+   0
+  ],
+  "bytes_raw": 99444
+ },
+ {
+  "name": "hq_sandbags_v0",
+  "slots": [
+   0
+  ],
+  "bytes_raw": 133436
+ },
+ {
+  "name": "hq_stanchion_v0",
+  "slots": [
+   0
+  ],
+  "bytes_raw": 27484
+ }
+]

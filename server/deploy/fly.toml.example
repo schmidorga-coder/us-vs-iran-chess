@@ -1,0 +1,15 @@
+# Rename to fly.toml; `fly launch --no-deploy` then review before any deploy.
+app = "your-app-name"
+[build]
+  dockerfile = "../Dockerfile"
+[env]
+  HOST = "0.0.0.0"
+  PORT = "8787"
+  DATA = "/data"
+[[mounts]]
+  source = "usir_data"
+  destination = "/data"
+[http_service]
+  internal_port = 8787
+  force_https = true
+  auto_stop_machines = false

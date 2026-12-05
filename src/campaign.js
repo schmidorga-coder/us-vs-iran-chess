@@ -1,0 +1,19 @@
+// Campaign operations. you/foe = faction keys, side = colour you play, lvl = LEVELS index, fen = optional start.
+export const OPS=[
+ {id:'op1',code:'OP. FIRST LIGHT',title:'First Light',you:'us',foe:'ir',side:'w',lvl:0,brief:'A training exercise against a green Iranian recruit. Learn the board, take your time and win cleanly.',goal:'Win the game'},
+ {id:'op2',code:'OP. SAND GLASS',title:'Sand Glass',you:'us',foe:'ir',side:'w',lvl:1,fen:'r3k2r/ppp2ppp/2n5/3q4/3P4/2N5/PPP2PPP/R2QK2R w KQkq - 0 10',brief:'The enemy queen has come out too early. Punish her in a sharp open middlegame.',goal:'Win from the given position'},
+ {id:'op3',code:'OP. COLD FRONT',title:'Cold Front',you:'us',foe:'ru',side:'b',lvl:1,brief:'Russian armour has the first move. Hold the line as Black and turn the defence into a counter-attack.',goal:'Win as Black'},
+ {id:'op4',code:'OP. LAST BRIDGE',title:'Last Bridge',you:'us',foe:'cn',side:'w',lvl:2,fen:'6k1/5ppp/8/8/8/8/1R3PPP/6K1 w - - 0 1',brief:'One rook up in the endgame. Convert the advantage before the Chinese veteran finds a fortress.',goal:'Convert the endgame'},
+ {id:'op5',code:'OP. IRON VEIL',title:'Iron Veil',you:'ir',foe:'us',side:'w',lvl:2,brief:'Switch sides. Command the Iranian forces against a seasoned American veteran.',goal:'Win as Iran'},
+ {id:'op6',code:'OP. RED DUNE',title:'Red Dune',you:'us',foe:'ru',side:'w',lvl:2,fen:'r1bq1rk1/pp3ppp/2n1pn2/3p4/2PP4/2N2N2/PP3PPP/R2QKB1R w KQ - 0 9',brief:'An isolated pawn position. Use the open lines and active pieces before the structure turns against you.',goal:'Win from the given position'},
+ {id:'op7',code:'OP. HIGH COMMAND',title:'High Command',you:'us',foe:'cn',side:'b',lvl:3,brief:'A Chinese commander with deep calculation. Every tempo counts.',goal:'Win as Black'},
+ {id:'op8',code:'OP. ENDGAME',title:'Endgame',you:'us',foe:'ir',side:'w',lvl:4,brief:'The final operation. The Iranian General plays at full strength. Only a flawless game will do.',goal:'Defeat the General'},
+ // Chapter II · The Allied Open: three new commanders join the academy circuit (M16)
+ {id:'op9',code:'OP. TEA TIME',title:'Tea Time',you:'us',foe:'uk',side:'w',lvl:2,brief:'Chapter II: The Allied Open. Brigadier Ashford insists on a friendly match before tea. He is polite, patient and very hard to break down.',goal:'Win the exhibition'},
+ {id:'op10',code:'OP. DESERT BLITZ',title:'Desert Blitz',you:'uk',foe:'il',side:'b',lvl:2,fen:'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3',brief:'Command the British side as Black. General Adler loves fast, improvised attacks, so keep your king safe and counter-punch.',goal:'Win as the UK'},
+ {id:'op11',code:'OP. GRAND PARADE',title:'Grand Parade',you:'il',foe:'kp',side:'w',lvl:3,brief:'General Ryang has polished every medal for the closing parade and expects a perfect score. Spoil the ceremony with a clean win.',goal:'Win the closing match'},
+ // Chapter III · The Grand Tour: four new commanders (M31)
+ {id:'op12',code:'OP. BELLE ÉPOQUE',title:'Belle Époque',you:'uk',foe:'fr',side:'w',lvl:2,brief:'Chapter III: The Grand Tour. General Moreau plays with flair and hates a dull position. Keep it simple and let the style burn out.',goal:'Win the opening match'},
+ {id:'op13',code:'OP. GOLDEN HORN',title:'Golden Horn',you:'fr',foe:'tr',side:'b',lvl:3,brief:'Play France as Black. General Aydin is patient and solid. Build pressure slowly, like a long glass of tea.',goal:'Break the wall'},
+ {id:'op14',code:'OP. MONSOON',title:'Monsoon',you:'sa',foe:'in',side:'w',lvl:3,brief:'General Rao says chess came home with him. Take the desert falcon to the monsoon and prove otherwise.',goal:'Win the grand final'},
+ {id:'op15',code:'OP. CARNIVAL',title:'Carnival',you:'br',foe:'sa',side:'w',lvl:3,brief:'General Cardoso plays chess the way his country plays football: with joy and with flair. Beat the Falcon on the beach.',goal:'Win the carnival final'}];

@@ -1,0 +1,34 @@
+// 1.1 Air & Sea: fighter air strikes, carrier air cover + pawn blockade, War Room units, naval and air boards.
+import {chromium} from 'playwright';
+import {WarChess} from './src/warchess.mjs';import * as War from './src/war.mjs';import fs from 'fs';const TSRC=fs.readFileSync('src/themes.js','utf8');
+const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
+{let g=new WarChess('4k3/8/8/8/8/1n6/2P5/3QK3 w - - 0 1',{d1:{k:'fighter',n:1}});
+ ok(g.moves().includes('Q*xb3'),'fighter strikes over a friendly pawn two squares away');
+ ok(!g.moves().some(m=>m.includes('*')&&/x(c2)/.test(m)),'no strike on adjacent or own pieces');
+ g.move('Q*xb3');ok(g.get('d1')?.type==='q'&&!g.get('b3'),'queen stays, target is gone');ok(g.tag('d1').n===0&&!g.moves().some(m=>m.includes('*')),'strike spent');
+ g=new WarChess('4k3/8/8/1n6/8/8/8/3QK3 w - - 0 1',{d1:{k:'fighter',n:1}});ok(g.moves().includes('Q*xb5')===false,'range is four squares in a line (b5 is off-line)');
+ g=new WarChess('4k3/8/8/7n/8/8/8/3QK3 w - - 0 1',{d1:{k:'fighter',n:1}});ok(g.moves().includes('Q*xh5'),'strike reaches exactly four squares');
+ g=new WarChess('k7/8/6r1/7n/8/8/8/3QK3 w - - 0 1',{d1:{k:'fighter',n:1},g6:{k:'carrier'}});ok(!g.moves().includes('Q*xh5')&&new WarChess('k7/8/6r1/7n/8/8/8/3QK3 w - - 0 1',{d1:{k:'fighter',n:1}}).moves().includes('Q*xh5'),'enemy carrier gives air cover to adjacent squares');
+ g=new WarChess('r3k3/8/8/8/8/8/P7/4K3 w - - 0 1',{a8:{k:'carrier'}});ok(!g.moves().some(m=>/^a[34]$/.test(m)),'carrier blockades enemy pawn pushes on its file');
+ g=new WarChess('r3k3/8/8/8/8/1p6/P7/4K3 w - - 0 1',{a8:{k:'carrier'}});ok(g.moves().includes('axb3'),'blockaded pawn may still capture');
+ g=new WarChess('r3k3/p7/8/8/8/8/8/4K3 b - - 0 1',{a8:{k:'carrier'}});ok(g.moves().includes('a6'),'own pawns are not blockaded');
+ g=new WarChess('4k3/8/8/8/8/1n6/2P5/3QK3 w - - 0 1',{d1:{k:'fighter',n:1}});g.move('Q*xb3');g.undo();ok(g.get('b3')?.type==='n'&&g.tag('d1').n===1,'undo restores strike and target');
+ ok(War.COST.fighter===5&&War.COST.carrier===4,'War Room sells fighters and carriers');
+ ok(TSRC.includes("{id:'strait'")&&TSRC.includes("{id:'stratos'"),'naval (Ocean Strait) and air (Stratosphere) boards exist');}
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const P=await (await b.newContext({viewport:{width:1280,height:720}})).newPage();P.setDefaultTimeout(120000);const errs=[];
+P.on('pageerror',e=>errs.push(e.message));
+const s=ms=>P.waitForTimeout(ms);
+await P.goto('file://'+process.cwd()+'/'+(process.env.GAME||'game.html')+'#menu',{timeout:180000});await P.waitForFunction(()=>window.__ready,null,{timeout:180000});await s(1500);
+await P.evaluate(()=>__dbg.theme('strait'));
+await P.evaluate(()=>__dbg.war()._.H().duel({side:'w',fen:'r3k3/p7/8/8/8/1n6/2P5/R2QK3 w - - 0 1',specials:{d1:{k:'fighter',n:1},a1:{k:'carrier'},a8:{k:'carrier'}},lvl:1,yf:'us',ef:'ir',title:'Air & Sea drill',quip:'Wings up.',foe:'ir'}));
+await P.waitForFunction(()=>__dbg.wsp(),null,{timeout:30000});await s(3000);
+let g=await P.evaluate(()=>__dbg.wsp());
+ok(g.sp.d1?.k==='fighter'&&g.sp.a1?.k==='carrier','fighter queen and carrier rook are on the 3D board');
+ok(await P.evaluate(()=>__dbg.wtags())===3,'all three carry markers');
+ok(g.moves.includes('Q*xb3'),'air strike offered in the battle');
+await P.evaluate(()=>__dbg.tryMove('d1','b3'));await P.waitForFunction(()=>!__dbg.state().busy,null,{timeout:30000});await s(400);
+g=await P.evaluate(()=>__dbg.wsp());ok(!/1n6/.test(g.fen)&&g.sp.d1?.n===0,'strike lands in the battle; wing spent');
+await P.waitForFunction(()=>/ w /.test(__dbg.wsp().fen),null,{timeout:60000});await s(1500);
+await P.screenshot({path:'/workspace/m38-airsea.jpg',quality:88});
+ok(errs.length===0,'no page errors '+JSON.stringify(errs.slice(0,3)));await b.close();

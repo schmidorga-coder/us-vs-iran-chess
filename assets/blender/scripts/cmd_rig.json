@@ -1,0 +1,297 @@
+{
+ "bind": {
+  "root": [
+   0,
+   0,
+   0
+  ],
+  "hips": [
+   0,
+   0.08,
+   -0.02
+  ],
+  "spine": [
+   0,
+   0.18,
+   -0.02
+  ],
+  "chest": [
+   0,
+   0.35,
+   -0.02
+  ],
+  "neck": [
+   0,
+   0.6,
+   -0.02
+  ],
+  "head": [
+   0,
+   0.7,
+   -0.008
+  ],
+  "jaw": [
+   0,
+   0.735,
+   0.022
+  ],
+  "mcL": [
+   0.021,
+   0.746,
+   0.08199999999999999
+  ],
+  "eyeL": [
+   0.034,
+   0.7859999999999999,
+   0.07999999999999999
+  ],
+  "lidL": [
+   0.034,
+   0.7859999999999999,
+   0.07999999999999999
+  ],
+  "browL": [
+   0.036,
+   0.814,
+   0.086
+  ],
+  "clavL": [
+   0.025,
+   0.55,
+   -0.02
+  ],
+  "upperL": [
+   0.175,
+   0.55,
+   -0.03
+  ],
+  "foreL": [
+   0.175,
+   0.26000000000000006,
+   -0.03
+  ],
+  "handL": [
+   0.175,
+   5.551115123125783e-17,
+   -0.03
+  ],
+  "idxL": [
+   0.19899999999999998,
+   -0.08299999999999995,
+   -0.03
+  ],
+  "idx2L": [
+   0.19899999999999998,
+   -0.11899999999999994,
+   -0.03
+  ],
+  "fingL": [
+   0.175,
+   -0.08499999999999995,
+   -0.03
+  ],
+  "fing2L": [
+   0.175,
+   -0.12299999999999994,
+   -0.03
+  ],
+  "thumbL": [
+   0.207,
+   -0.027999999999999945,
+   -0.018
+  ],
+  "thighL": [
+   0.09,
+   0.05,
+   -0.02
+  ],
+  "shinL": [
+   0.09,
+   -0.37,
+   -0.02
+  ],
+  "footL": [
+   0.09,
+   -0.79,
+   -0.02
+  ],
+  "mcR": [
+   -0.021,
+   0.746,
+   0.08199999999999999
+  ],
+  "eyeR": [
+   -0.034,
+   0.7859999999999999,
+   0.07999999999999999
+  ],
+  "lidR": [
+   -0.034,
+   0.7859999999999999,
+   0.07999999999999999
+  ],
+  "browR": [
+   -0.036,
+   0.814,
+   0.086
+  ],
+  "clavR": [
+   -0.025,
+   0.55,
+   -0.02
+  ],
+  "upperR": [
+   -0.175,
+   0.55,
+   -0.03
+  ],
+  "foreR": [
+   -0.175,
+   0.26000000000000006,
+   -0.03
+  ],
+  "handR": [
+   -0.175,
+   5.551115123125783e-17,
+   -0.03
+  ],
+  "idxR": [
+   -0.19899999999999998,
+   -0.08299999999999995,
+   -0.03
+  ],
+  "idx2R": [
+   -0.19899999999999998,
+   -0.11899999999999994,
+   -0.03
+  ],
+  "fingR": [
+   -0.175,
+   -0.08499999999999995,
+   -0.03
+  ],
+  "fing2R": [
+   -0.175,
+   -0.12299999999999994,
+   -0.03
+  ],
+  "thumbR": [
+   -0.207,
+   -0.027999999999999945,
+   -0.018
+  ],
+  "thighR": [
+   -0.09,
+   0.05,
+   -0.02
+  ],
+  "shinR": [
+   -0.09,
+   -0.37,
+   -0.02
+  ],
+  "footR": [
+   -0.09,
+   -0.79,
+   -0.02
+  ]
+ },
+ "looks": {
+  "us": {
+   "hat": "patrol",
+   "big": false,
+   "beard": false,
+   "mus": false,
+   "shades": true,
+   "glasses": false
+  },
+  "ir": {
+   "hat": "beret",
+   "big": false,
+   "beard": true,
+   "mus": false,
+   "shades": false,
+   "glasses": false
+  },
+  "ru": {
+   "hat": "peaked",
+   "big": true,
+   "beard": false,
+   "mus": true,
+   "shades": false,
+   "glasses": false
+  },
+  "cn": {
+   "hat": "peaked",
+   "big": false,
+   "beard": false,
+   "mus": false,
+   "shades": false,
+   "glasses": true
+  },
+  "il": {
+   "hat": "beret",
+   "big": false,
+   "beard": false,
+   "mus": false,
+   "shades": false,
+   "glasses": false
+  },
+  "uk": {
+   "hat": "peaked",
+   "big": false,
+   "beard": false,
+   "mus": true,
+   "shades": false,
+   "glasses": false
+  },
+  "kp": {
+   "hat": "peaked",
+   "big": true,
+   "beard": false,
+   "mus": false,
+   "shades": false,
+   "glasses": false
+  },
+  "fr": {
+   "hat": "peaked",
+   "big": false,
+   "beard": false,
+   "mus": true,
+   "shades": false,
+   "glasses": false
+  },
+  "tr": {
+   "hat": "beret",
+   "big": false,
+   "beard": false,
+   "mus": true,
+   "shades": false,
+   "glasses": false
+  },
+  "in": {
+   "hat": "peaked",
+   "big": false,
+   "beard": false,
+   "mus": true,
+   "shades": false,
+   "glasses": true
+  },
+  "br": {
+   "hat": "beret",
+   "big": false,
+   "beard": true,
+   "mus": false,
+   "shades": false,
+   "glasses": false
+  },
+  "sa": {
+   "hat": "beret",
+   "big": false,
+   "beard": true,
+   "mus": false,
+   "shades": false,
+   "glasses": false
+  }
+ }
+}

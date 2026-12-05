@@ -1,0 +1,37 @@
+import {chromium} from 'playwright';
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required']});
+const ctx=await b.newContext({viewport:{width:1280,height:720}});const errs=[];
+const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
+async function page(){const p=await ctx.newPage();p.setDefaultTimeout(120000);p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+ await p.goto('file://'+process.cwd()+'/game.html#menu',{timeout:180000});await p.waitForFunction(()=>window.__ready,null,{timeout:180000});await p.waitForTimeout(1500);return p;}
+let P=await page();const s=ms=>P.waitForTimeout(ms);const at=()=>P.evaluate(()=>__dbg.story().state()?.at);
+await (await P.evaluate(i=>window.__m4r&&__m4r(i),'mstory'),P).click('#mstory');await s(900);
+ok(await P.evaluate(()=>document.querySelector('#story.on .spane.on')&&/Black Square/.test(document.querySelector('#story .spane').textContent)),'Story opens with a title card');
+await P.click('#story [data-p="new"]');await s(400);
+ok(await P.evaluate(()=>document.querySelector('#story .schap.on')&&/Invitation/.test(document.querySelector('#story .schap').textContent)),'chapter 1 title card plays');
+await s(3200);ok(await P.evaluate(()=>document.querySelector('#story.cine')&&document.querySelector('#story').dataset.bg==='dusk'),'cutscene runs in letterbox over the dusk backdrop');
+ok(await P.evaluate(()=>document.querySelector('#story .ssub.nar')!==null),'narrator line shows as subtitle');
+await P.evaluate(()=>{__dbg.story()._.act('auto');});
+let seen=false;for(let i=0;i<12&&await at()!=='b1';i++){seen=seen||await P.evaluate(()=>[...document.querySelectorAll('#story .sport.in')].some(e=>e.dataset.w==='ir'));await P.click('#story .sbg',{force:true});await s(150);await P.click('#story .sbg',{force:true});await s(250);}
+ok(true,'clicking advances lines');
+ok(await at()==='b1'&&await P.evaluate(()=>/Opening Match/.test(document.querySelector('#story .spane').textContent)),'battle briefing after the scene');
+ok(seen,'speaker portraits were shown');ok(await P.evaluate(()=>!document.querySelector('#story .sport.in')),'portraits clear for the briefing');
+await P.click('#story [data-p="go"]');await P.waitForFunction(()=>__dbg.stb()&&__dbg.state&&!document.querySelector('#story.on'),null,{timeout:60000});await s(2500);
+ok(await P.evaluate(()=>__dbg.stb()),'story battle starts at the board');
+await P.evaluate(()=>__dbg.end('TEST','VICTORY'));await s(1200);
+ok(await P.evaluate(()=>document.querySelector('#endnext').textContent==='CONTINUE STORY'&&getComputedStyle(document.querySelector('#endnew')).display==='none'),'end screen offers Continue Story');
+await P.click('#endnext');await s(1200);ok(await at()==='c1w'&&await P.evaluate(()=>__dbg.story().state().flags.won1===1),'victory takes the winning branch');
+await P.click('#story [data-s="skip"]');await s(600);
+ok(await at()==='c1c'&&await P.evaluate(()=>document.querySelectorAll('#story .sopts button').length===2),'a decision with two options appears');
+await P.click('#story [data-p="o1"]');await s(600);
+ok(await P.evaluate(()=>__dbg.story().state().flags.allyRU===1),'choice stored: Volkov as ally');
+ok(await P.evaluate(()=>document.querySelector('#story .schap.on')&&/Old Rivals/.test(document.querySelector('#story .schap').textContent)),'chapter 2 card');
+await s(3000);await P.click('#story [data-s="skip"]');await s(500);ok(await at()==='c2ru','the Volkov branch scene follows');
+await P.click('#story [data-s="exit"]');await s(800);
+ok(await P.evaluate(()=>!document.querySelector('#story.on')&&!!localStorage.getItem('usir.story')),'exit saves the story');
+await P.close();P=await page();
+await (await P.evaluate(i=>window.__m4r&&__m4r(i),'mstory'),P).click('#mstory');await s(800);
+ok(await P.evaluate(()=>/CONTINUE · CHAPTER 2/.test(document.querySelector('#story .spane').textContent)),'reload offers Continue at chapter 2');
+await P.click('#story [data-p="resume"]');await s(3200);ok(await P.evaluate(()=>__dbg.story().state().at)==='c2ru','resume puts you back in the scene');
+ok(await P.waitForFunction(()=>document.querySelector('#story .stext').textContent.length>5,null,{timeout:15000}).then(()=>true,()=>false),'subtitle types out the resumed line');
+ok(errs.length===0,'no console errors '+JSON.stringify(errs.slice(0,3)));await b.close();

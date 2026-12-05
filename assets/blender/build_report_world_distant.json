@@ -1,0 +1,208 @@
+[
+ {
+  "name": "mountain_v0",
+  "faces": null,
+  "slots": [
+   0,
+   1
+  ],
+  "bytes_raw": 393428,
+  "kind": "mountain"
+ },
+ {
+  "name": "mountain_v1",
+  "faces": null,
+  "slots": [
+   0,
+   1
+  ],
+  "bytes_raw": 502196,
+  "kind": "mountain"
+ },
+ {
+  "name": "mountain_v2",
+  "faces": null,
+  "slots": [
+   0,
+   1
+  ],
+  "bytes_raw": 569264,
+  "kind": "mountain"
+ },
+ {
+  "name": "volcano_v0",
+  "faces": null,
+  "slots": [
+   0,
+   2
+  ],
+  "bytes_raw": 1394620,
+  "kind": "volcano"
+ },
+ {
+  "name": "pyramid_v0",
+  "faces": null,
+  "slots": [
+   0
+  ],
+  "bytes_raw": 447164,
+  "kind": "pyramid"
+ },
+ {
+  "name": "pyramidneon_v0",
+  "faces": null,
+  "slots": [
+   0,
+   2
+  ],
+  "bytes_raw": 531172,
+  "kind": "pyramidneon"
+ },
+ {
+  "name": "building_v0",
+  "faces": null,
+  "slots": [
+   0,
+   2
+  ],
+  "bytes_raw": 553904,
+  "kind": "building"
+ },
+ {
+  "name": "building_v1",
+  "faces": null,
+  "slots": [
+   0,
+   2
+  ],
+  "bytes_raw": 414752,
+  "kind": "building"
+ },
+ {
+  "name": "building_v2",
+  "faces": null,
+  "slots": [
+   0,
+   2
+  ],
+  "bytes_raw": 676732,
+  "kind": "building"
+ },
+ {
+  "name": "neontower_v0",
+  "faces": null,
+  "slots": [
+   0,
+   2
+  ],
+  "bytes_raw": 122892,
+  "kind": "neontower"
+ },
+ {
+  "name": "neontower_v1",
+  "faces": null,
+  "slots": [
+   0,
+   2
+  ],
+  "bytes_raw": 145576,
+  "kind": "neontower"
+ },
+ {
+  "name": "neontower_v2",
+  "faces": null,
+  "slots": [
+   0,
+   2
+  ],
+  "bytes_raw": 100212,
+  "kind": "neontower"
+ },
+ {
+  "name": "car_v0",
+  "faces": null,
+  "slots": [
+   0,
+   2
+  ],
+  "bytes_raw": 129592,
+  "kind": "car"
+ },
+ {
+  "name": "car_v1",
+  "faces": null,
+  "slots": [
+   0,
+   2
+  ],
+  "bytes_raw": 114412,
+  "kind": "car"
+ },
+ {
+  "name": "car_v2",
+  "faces": null,
+  "slots": [
+   0,
+   2
+  ],
+  "bytes_raw": 114412,
+  "kind": "car"
+ },
+ {
+  "name": "tank_v0",
+  "faces": null,
+  "slots": [
+   0
+  ],
+  "bytes_raw": 152364,
+  "kind": "tank"
+ },
+ {
+  "name": "rover_v0",
+  "faces": null,
+  "slots": [
+   0,
+   2
+  ],
+  "bytes_raw": 130416,
+  "kind": "rover"
+ },
+ {
+  "name": "jeep_v0",
+  "faces": null,
+  "slots": [
+   0
+  ],
+  "bytes_raw": 106232,
+  "kind": "jeep"
+ },
+ {
+  "name": "heli_v0",
+  "faces": null,
+  "slots": [
+   0,
+   2
+  ],
+  "bytes_raw": 107816,
+  "kind": "heli"
+ },
+ {
+  "name": "lander_v0",
+  "faces": null,
+  "slots": [
+   0,
+   2
+  ],
+  "bytes_raw": 100356,
+  "kind": "lander"
+ },
+ {
+  "name": "terrain_cell_v0",
+  "faces": null,
+  "slots": [
+   1
+  ],
+  "bytes_raw": 2480,
+  "kind": "terrain_cell"
+ }
+]

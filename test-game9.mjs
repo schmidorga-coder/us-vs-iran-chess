@@ -1,0 +1,24 @@
+import {chromium} from 'playwright';
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const ctx=await b.newContext({viewport:{width:1280,height:720}});const p=await ctx.newPage();p.setDefaultTimeout(120000);
+const errs=[];p.on('console',m=>{if(['error','warning'].includes(m.type()))errs.push(m.type()+': '+m.text())});p.on('pageerror',e=>errs.push('pageerror: '+e.message));
+const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};const sleep=ms=>p.waitForTimeout(ms);
+const url='file://'+process.cwd()+'/game.html#menu';const ready=async()=>{await p.waitForFunction(()=>window.__ready,null,{timeout:180000});await sleep(1500);};
+await p.goto(url);await ready();await p.evaluate(()=>{__dbg.campReset();__dbg.setOpt('cuts',false);});await p.reload();await ready();
+ok(await p.isEnabled('#mcamp'),'Campaign enabled in main menu');
+await (await p.evaluate(i=>window.__m4r&&__m4r(i),'mcamp'),p).click('#mcamp');await sleep(700);ok(await p.evaluate(()=>document.querySelector('#mcampp2').classList.contains('on')),'Campaign screen opens');
+const NOPS=await p.evaluate(()=>document.querySelectorAll('#cplist .cpo').length);ok(NOPS>=11,NOPS+' operations listed');
+ok(await p.evaluate(()=>document.querySelectorAll('#cplist .cpo.lock').length)===NOPS-1,'only first operation unlocked');
+await p.click('.cpo[data-op="1"]');await sleep(300);ok(await p.isDisabled('#cpgo'),'locked operation cannot deploy');
+await p.click('.cpo[data-op="0"]');await sleep(300);await p.click('#cpgo');await sleep(4500);
+ok((await p.evaluate(()=>__dbg.camp().op))==='op1','operation 1 deployed');
+await p.evaluate(()=>__dbg.newGame('w','6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1',0));await p.evaluate(()=>0);await sleep(2500);
+for(const q of ['a1','a8']){const c=await p.evaluate(q=>__dbg.scr(q),q);await p.mouse.click(c.x,c.y);await sleep(500);}
+await p.waitForFunction(()=>__dbg.camp().done.includes('op1'),null,{timeout:20000}).catch(()=>{});
+ok((await p.evaluate(()=>__dbg.camp().done)).includes('op1'),'win marks operation complete');
+await p.waitForFunction(()=>document.getElementById('endres').textContent==='OPERATION COMPLETE',null,{timeout:30000}).catch(()=>{});
+ok(await p.evaluate(()=>document.getElementById('endres').textContent==='OPERATION COMPLETE'&&/UNLOCKED/.test(document.getElementById('endsub').textContent)),'end screen shows OPERATION COMPLETE + unlock');
+await p.reload();await ready();await (await p.evaluate(i=>window.__m4r&&__m4r(i),'mcamp'),p).click('#mcamp');await sleep(700);
+ok(await p.evaluate(()=>document.querySelectorAll('#cplist .cpo.lock').length)===NOPS-2&&await p.evaluate(()=>document.querySelector('#cplist .cpo.cur').dataset.op)==='1','progress persists; next operation unlocked and selected');
+ok(await p.evaluate(()=>document.querySelector('#mcampp').textContent)==='1 / '+NOPS,'menu pill shows progress');
+ok(errs.length===0,'console clean '+JSON.stringify(errs));await b.close();

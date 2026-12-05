@@ -1,0 +1,22 @@
+// Unit tests for src/replay.js (storage + highlight scoring).
+const store={};globalThis.localStorage={getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v);}};
+const {Chess}=await import('chess.js');
+const fs=await import('fs');fs.copyFileSync('src/replay.js','/tmp/replay-t.mjs');const R=await import('/tmp/replay-t.mjs');
+let pass=0,fail=0;const ok=(c,m)=>{if(c){pass++;console.log('PASS',m);}else{fail++;console.log('FAIL',m);}};
+const g=new Chess();for(const s of ['e4','e5','Qh5','Nc6','Bc4','Nf6','Qxf7#'])g.move(s);
+const hv=g.history({verbose:true}),meta=R.metaDuel(hv);
+ok(meta[6].mate&&meta[6].v===1&&meta[6].by==='q'&&meta[6].cap==='p','metaDuel marks mate capture');
+ok(R.list().length===0,'empty list');
+const id=R.add({mode:'duel',fen:new Chess().fen(),moves:g.history(),meta});ok(id&&R.list().length===1,'add stores');
+ok(R.get(id).moves.length===7&&R.plies(R.get(id))===7,'get + plies');
+ok(JSON.stringify(R.highlights(R.get(id)))==='[6]','highlights picks the mate');
+const c=R.caption(R.get(id),6);ok(c.what==='Checkmate'&&c.no==='MOVE 4'&&c.san==='Qxf7#','caption');
+ok(R.add({mode:'duel',moves:[]})===null,'rejects empty match');
+for(let i=0;i<40;i++)R.add({mode:'duel',moves:['e4'],meta:[{}]});ok(R.list().length===R.MAX,'cap at MAX');
+ok(!R.list().some(x=>x.id===id),'oldest dropped');
+const t=R.metaTeam([{s:0,san:'Qxe9+',cap:'r',f:1,t:2},{s:1,san:'a5',cap:null,f:3,t:4}]);ok(t[0].v===5&&t[0].by==='q'&&t[0].chk&&t[1].v===0,'metaTeam');
+const r4={mode:'team',m4:[{san:'a5'},{san:'Qxe9+'}],meta:t};ok(R.highlights(r4)[0]===0&&R.caption(r4,0).no==='ROUND 1','team highlight+caption');
+const first=R.list()[0].id;R.del(first);ok(!R.get(first),'del');
+ok(/^\d\d [A-Z]{3} · \d\d:\d\d$/.test(R.fmtWhen(Date.UTC(2026,9,28,10,5))),'fmtWhen');
+for(const r of R.list())R.del(r.id);ok(R.list().length===0,'delete last recording');
+console.log(`${pass} PASS ${fail} FAIL`);process.exit(fail?1:0);

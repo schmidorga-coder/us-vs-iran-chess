@@ -1,0 +1,14 @@
+import {chromium} from 'playwright';
+const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:1600,height:900}});
+const errs=[];p.on('pageerror',e=>errs.push(e.message));let f=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)f++;};
+await p.addInitScript(()=>{localStorage.setItem('usir.first','1');localStorage.setItem('usir.tutDone','1');});
+await p.goto('file://'+process.cwd()+'/game.html',{timeout:420000});await p.waitForFunction(()=>window.__ready,null,{timeout:420000});await p.waitForTimeout(1500);
+await p.evaluate(()=>{__m4r('mworld');document.getElementById('mworld').click()});await p.waitForTimeout(2000);
+ok(await p.evaluate(()=>!!document.getElementById('gwback').offsetParent),'world picker open');await p.keyboard.press('Escape');await p.waitForTimeout(1500);
+ok(await p.evaluate(()=>!document.getElementById('gwback').offsetParent),'Escape closes world picker');
+await p.evaluate(()=>{__m4r('mplay');document.getElementById('mplay').click()});await p.waitForTimeout(1500);await p.evaluate(()=>document.getElementById('begin').click());await p.waitForTimeout(3000);
+ok(await p.evaluate(()=>parseFloat(getComputedStyle(document.getElementById('help')).fontSize)>=12),'hint bar readable');
+ok(await p.evaluate(()=>parseFloat(getComputedStyle(document.getElementById('chapter')).fontSize)<40),'chapter title smaller');
+await p.waitForTimeout(7000);ok(await p.evaluate(()=>__chDim()),'chapter title dims');
+await p.keyboard.press('Escape');await p.waitForTimeout(800);ok(await p.evaluate(()=>document.getElementById('keys').classList.contains('live')),'Escape opens field manual in game');
+ok(!errs.length,'no page errors '+errs.join('|'));console.log(f?'FAILED '+f:'ALL PASS');await b.close();process.exit(f?1:0);

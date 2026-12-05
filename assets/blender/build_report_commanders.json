@@ -1,0 +1,70 @@
+[
+ {
+  "name": "cmd_us",
+  "parts": 64,
+  "bytes_raw": 617836
+ },
+ {
+  "name": "cmd_ir",
+  "parts": 65,
+  "bytes_raw": 628312
+ },
+ {
+  "name": "cmd_ru",
+  "parts": 65,
+  "bytes_raw": 627472
+ },
+ {
+  "name": "cmd_cn",
+  "parts": 66,
+  "bytes_raw": 637024
+ },
+ {
+  "name": "cmd_il",
+  "parts": 63,
+  "bytes_raw": 609056
+ },
+ {
+  "name": "cmd_uk",
+  "parts": 65,
+  "bytes_raw": 627416
+ },
+ {
+  "name": "cmd_kp",
+  "parts": 64,
+  "bytes_raw": 617784
+ },
+ {
+  "name": "cmd_fr",
+  "parts": 65,
+  "bytes_raw": 627416
+ },
+ {
+  "name": "cmd_tr",
+  "parts": 64,
+  "bytes_raw": 618748
+ },
+ {
+  "name": "cmd_in",
+  "parts": 67,
+  "bytes_raw": 646712
+ },
+ {
+  "name": "cmd_br",
+  "parts": 65,
+  "bytes_raw": 628312
+ },
+ {
+  "name": "cmd_sa",
+  "parts": 65,
+  "bytes_raw": 628312
+ },
+ {
+  "name": "cmd_chair",
+  "bytes_raw": 154288
+ },
+ {
+  "name": "officer",
+  "bytes_raw": 243740
+ }
+]

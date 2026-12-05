@@ -1,0 +1,17 @@
+import {chromium} from 'playwright';import fs from 'fs';
+const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:1280,height:720}});
+let ok=0,bad=0;const T=(n,c)=>{c?ok++:bad++;console.log((c?'PASS ':'FAIL ')+n);};const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+process.cwd()+'/'+(process.env.GAME||'game.html')+'');await p.waitForFunction(()=>window.__ready,null,{timeout:60000});
+const E=(f,a)=>p.evaluate(f,a);
+const st=async g=>E(g=>{__dbg.setOpt('gfx',g);return __dbg.fx();},g);
+let f=await st('low');T('low: no smaa/lens',!f.smaa&&!f.lens);
+f=await st('high');T('high: smaa on, lens off',f.smaa&&!f.lens);
+f=await st('epic');T('epic: smaa+lens',f.smaa&&f.lens===1&&f.preset==='epic');
+await E(()=>__dbg.setOpt('lens',false));f=await E(()=>__dbg.fx());T('epic minus lens = ultra',f.preset==='ultra'&&!f.lens);
+await E(()=>__dbg.setOpt('aa',false));f=await E(()=>__dbg.fx());T('single opt -> custom',f.preset==='custom'&&!f.smaa);
+await E(()=>__dbg.setOpt('gfx','epic'));await p.waitForTimeout(1500);
+const src=fs.readFileSync('src/globe.js','utf8');T('globe roughness map',/roughnessMap/.test(src));
+await p.click('text=BEGIN');await p.waitForTimeout(7000);await p.screenshot({path:'/workspace/m35-visuals.jpg',quality:88});
+T('settings rows',fs.readFileSync('src/game.js','utf8').includes("'GRAPHICS','aa'"));
+T('no page errors',errs.length===0);if(errs.length)console.log(errs);
+console.log(`${ok}/${ok+bad}`);await b.close();process.exit(bad?1:0);

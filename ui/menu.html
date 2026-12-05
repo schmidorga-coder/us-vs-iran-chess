@@ -1,0 +1,78 @@
+<div id="menu"><div class="mbg"></div><div class="mscan"></div><div id="mfade"></div>
+ <header class="mlogo"><div class="kick"><i></i>Four powers · one board</div>
+  <h1 class="logo"><span>US</span><span class="vs">VS</span><span>IRAN</span></h1>
+  <div class="lsub"><span class="chips"><b style="--c:#3d6fd8"></b><b style="--c:#2f9a48"></b><b style="--c:#d0403a"></b><b style="--c:#e8c547"></b></span>Voxel chess simulation</div></header>
+ <nav id="mmain" class="mpane on" data-nav="list"><div class="mstate">Paused · operation in progress</div>
+  <button class="mi" id="mcont" data-desc="Pick up exactly where the last operation stopped. Your game autosaves after every move."><em>01</em><span>Continue</span></button>
+  <button class="mi" id="mplay" data-desc="Choose 1v1 duel or 2v2 team play, pick your nation, your opponents and the battlefield."><em>02</em><span>New game</span></button>
+  <button class="mi" id="mcamp" data-desc="Fourteen operations in three chapters against increasingly strong commanders. Win one to unlock the next. Your progress is saved."><em>03</em><span>Campaign</span><b class="pill" id="mcampp"></b></button>
+  <button class="mi" id="mstory" data-desc="The Black Square: a fully voiced story campaign in four chapters. Animated cutscenes, choices that change the story and three endings."><em>04</em><span>Story</span><b class="pill">New</b></button><button class="mi" id="mnstory" data-desc="Nations' Stories: a branching voiced campaign for each nation, with three chapters, two decisions and three endings each."><em>04</em><span>Nations' Stories</span><b class="pill">New</b></button>
+  <button class="mi" id="mworld" data-desc="World War: a global campaign on a 3D globe. Choose a nation, then take the world region by region. Terrain shapes every battle."><em>05</em><span>World War</span><b class="pill">New</b></button>
+  <button class="mi" id="mcoop" data-desc="Co-op Ops: two players share one side at the same table against the AI, through six fictional operations with two armored boss battles."><em>★</em><span>Co-op Ops</span></button>
+  <button class="mi" id="mwar" data-desc="Grand strategy: four powers fight over a fictional theatre map. Win border battles at the table, buy special units, bluff with command cards and choose your allies."><em>05</em><span>War Room</span></button>
+  <button class="mi" id="mtheatre" data-desc="Theatre Map: a turn-based strategy layer over 24 regions. Collect oil, steel and funds, claim territory and outgrow three rival powers."><em>★</em><span>Theatre Map</span><b class="pill">New</b></button>
+  <button class="mi" id="mmp" data-desc="Hot-seat 1 v 1 or 2 v 2 on one screen, or a direct peer-to-peer online duel with no game server."><em>06</em><span>Multiplayer</span></button>
+  <button class="mi" id="mranked" data-desc="Ranked &amp; Clans: an Elo ladder, four-week seasons, clans and knockout brackets for players who share this computer. Everything stays local."><em>05</em><span>Ranked &amp; Clans</span><b class="pill">New</b></button>
+  <button class="mi" id="mfronts" data-desc="Four Fronts: four players on a cross board, free-for-all or 2 v 2. Any seat can be a human at this screen or the AI. Played on a flat 2D board."><em>06</em><span>Four Fronts</span><b class="pill">New</b></button>
+  <button class="mi" id="medsuite" data-desc="Editor Suite: paint terrain and unit tags on a map, set the rules, write a campaign of missions and share it all as one .usirmod file. Import other mods and play their campaigns."><em>07</em><span>Editor Suite</span><b class="pill">New</b></button>
+  <button class="mi" id="mbrep" data-desc="Every finished match is recorded. Rewatch it with a free camera, cut an automatic highlight reel of the best captures and export it as a video."><em>07</em><span>Replays</span><b class="pill" id="mrepn"></b></button>
+  <button class="mi" id="mbdaily" data-desc="A new checkmate puzzle every day with a story briefing and a twist. Solve it on consecutive days to build a streak and earn bonus XP."><em>08</em><span>Daily Puzzle</span><b class="pill" id="mdyn"></b></button><button class="mi" id="mbacad" data-desc="Academy: twelve endgame drills against the engine, timed Puzzle Rush runs and an Opening Lab with twelve main-line openings to study and drill. Earn stars and climb the academy ranks."><em>09</em><span>Academy</span><b class="pill" id="macn"></b></button>
+  <button class="mi" id="mhq" data-desc="Headquarters: walk around your base, admire your trophies, change your look in the wardrobe and head out to the war table."><em>HQ</em><span>Headquarters</span><b class="pill">NEW</b></button>
+  <button class="mi" id="mbprog" data-desc="Your commander record. Every finished match earns XP; level up to unlock board themes, piece skins, outfits and new voice lines."><em>08</em><span>Commander</span><b class="pill" id="mpgn"></b></button>
+  <button class="mi" id="mshow" data-desc="Piece Showcase: the camera orbits every piece of two nations up close. Press Z or Esc to leave, or Z in any match."><em>SC</em><span>Piece Showcase</span><b class="pill">New</b></button>
+  <button class="mi" id="mbload" data-desc="Three manual save slots with board snapshots, plus the automatic save behind Continue."><em>07</em><span>Load game</span></button>
+  <button class="mi" id="mbset" data-desc="Graphics, audio, gameplay and camera. Every change applies instantly and is remembered."><em>08</em><span>Settings</span></button>
+  <button class="mi" id="mbupd" data-desc="Patch notes: everything new, improved and fixed in each version, newest first."><em>09</em><span>Updates</span><b class="pill nb" id="mupdnew">NEW</b></button>
+  <button class="mi" id="mbabout" data-desc="Credits, licences and how this game was made."><em>10</em><span>About</span></button>
+  <div class="msep pz"></div><button class="mi quit pz" id="mquit" data-desc="Leave this game and return to the title screen. The autosave is kept, so Continue can resume it."><em>11</em><span>Quit to title</span></button></nav>
+ <section id="mset" class="mpane mpanel" data-nav="grid"><div class="crumb"><span class="crx">Main menu</span><i>/</i><b>Settings</b></div><h2>Settings</h2>
+  <div class="tabs" id="settabs"></div><div id="setlist"></div>
+  <div class="pfoot"><span id="sethelp"></span><button class="b warn" id="setreset">Reset defaults</button><button class="b mback">Back</button></div></section>
+ <section id="mslots" class="mpane mpanel" data-nav="grid"><div class="crumb"><span class="crx">Main menu</span><i>/</i><b id="slotcrumb">Load game</b></div><h2 id="slothead">Load game</h2>
+  <div id="slotlist"></div><div class="pfoot"><span class="pnote">Autosave is always kept · use Continue</span><button class="b mback">Back</button></div></section>
+ <section id="mcampp2" class="mpane mpanel" data-nav="grid"><div class="crumb"><span class="crx">Main menu</span><i>/</i><b>Campaign</b></div><h2>Campaign</h2>
+  <div class="cpw"><div id="cplist"></div><aside id="cpbrief"></aside></div>
+  <div class="pfoot"><span class="pnote" id="cpnote"></span><button class="b mback">Back</button></div></section>
+ <section id="mrep" class="mpane mpanel" data-nav="grid"><div class="crumb"><span class="crx">Main menu</span><i>/</i><b>Replays</b></div><h2>Replays</h2>
+  <div class="cpw"><div id="rplist"></div><aside id="rpbrief"></aside></div>
+  <div class="pfoot"><span class="pnote" id="rpnote"></span><button class="b mback">Back</button></div></section>
+ <section id="mprog" class="mpane mpanel" data-nav="grid"><div class="crumb"><span class="crx">Main menu</span><i>/</i><b>Commander</b></div><h2>Commander</h2>
+  <div class="cpw"><div id="pglist"></div><aside id="pgbrief"></aside></div>
+  <div class="pfoot"><span class="pnote" id="pgnote"></span><button class="b mback">Back</button></div></section>
+ <section id="mdaily" class="mpane mpanel" data-nav="grid"><div class="crumb"><span class="crx">Main menu</span><i>/</i><b>Daily Puzzle</b></div><h2>Daily Puzzle</h2>
+  <div class="cpw"><div class="dyl"><p class="dyint">One new position every day, the same for every commander. Solve it on consecutive days to build your streak and earn bonus XP.</p><div class="pglv" id="dystreak"></div><div id="dylist"></div></div><aside id="dybrief"></aside></div>
+  <div class="pfoot"><span class="pnote" id="dynote"></span><button class="b mback">Back</button></div></section>
+ <section id="mord" class="mpane mpanel" data-nav="grid"><div class="crumb"><span class="crx">Main menu</span><i>/</i><b>Field Orders</b></div><h2>Field Orders</h2>
+  <div class="cpw"><div id="orlist"></div><aside id="orbrief"></aside></div>
+  <div class="pfoot"><span class="pnote" id="ornote"></span><button class="b mback">Back</button></div></section>
+ <section id="macad" class="mpane mpanel" data-nav="grid"><div class="crumb"><span class="crx">Main menu</span><i>/</i><b>Academy</b></div><h2>Academy</h2>
+  <div class="cpw"><div id="aclist"></div><aside id="acbrief"></aside></div>
+  <div class="pfoot"><span class="pnote" id="acnote"></span><button class="b mback">Back</button></div></section>
+ <section id="mmpp2" class="mpane mpanel" data-nav="grid"><div class="crumb"><span class="crx">Main menu</span><i>/</i><b>Multiplayer</b></div><h2>Multiplayer</h2>
+  <div class="cpw"><div class="mpcs">
+   <button class="mpc b" data-m="hot"><em>01</em><span><small>LOCAL · 1 v 1</small>Hot-seat duel</span><i>Two players share one screen and take turns.</i></button>
+   <button class="mpc b" data-m="hot4"><em>02</em><span><small>LOCAL · 2 v 2</small>Hot-seat team</span><i>Four seats on one screen, alliance against alliance.</i></button>
+   <button class="mpc b" data-m="p2p"><em>03</em><span><small>ONLINE · 1 v 1</small>Online duel</span><i>A direct browser-to-browser link, with no account and no game server.</i></button>
+   <button class="mpc b" data-m="srv"><em>04</em><span><small>ONLINE · RANKED</small>Ranked online</span><i>Matchmaking, room codes, Elo and a leaderboard through a game server.</i></button>
+  </div><aside id="mpdet" class="cpbr"></aside></div>
+  <div class="pfoot"><span class="pnote">Online play connects directly between players</span><button class="b mback">Back</button></div></section>
+ <section id="mupd" class="mpane mpanel" data-nav="grid"><div class="crumb"><span class="crx">Main menu</span><i>/</i><b>Updates</b></div><h2>Updates</h2>
+  <div class="upw"><nav id="updidx"></nav><div id="updlist" tabindex="-1"></div></div>
+  <div class="pfoot"><span class="pnote" id="updnote"></span><button class="b mback">Back</button></div></section>
+ <section id="mabout" class="mpane mpanel" data-nav="grid"><div class="crumb"><span class="crx">Main menu</span><i>/</i><b>About</b></div><h2>About</h2>
+  <div class="ab2"><div><p>Four commanders, one board. Fight a 1v1 duel or a 2v2 four-player team war against built-in chess engines, with every piece a voxel soldier and every capture a firefight.</p>
+   <p>Everything runs offline in a single file: the world, the commanders, the music and the sound are generated at runtime. No network, no accounts, no tracking.</p>
+   <p style="color:var(--mute)">A work of fiction. Nations appear as stylised factions for a game of chess; no real persons or events are depicted.</p></div>
+   <dl><dt>Engine</dt><dd>Stockfish (asm.js, GPL-3) · four-player search engine (original)</dd><dt>Rendering</dt><dd>three.js · procedural voxel models</dd>
+    <dt>Music &amp; SFX</dt><dd>Original, synthesized live with WebAudio</dd><dt>Voices</dt><dd>Original lines, rendered offline. US &amp; China: Kokoro-82M (Apache-2.0). Iran &amp; Russia: Piper amir, denis (CC0)</dd>
+    <dt>Type</dt><dd>Oswald · Barlow Condensed (SIL Open Font License)</dd><dt>Version</dt><dd>0.9 · offline build</dd></dl></div>
+  <div class="pfoot"><span class="pnote">Esc · back</span><button class="b mback">Back</button></div></section>
+ <aside class="minfo" id="minfo"><h4 id="minfoh">New game</h4><p id="minfop"></p>
+  <div class="roster"><div style="--c:#3d6fd8">HAYES<small>United States</small></div><div style="--c:#2f9a48">FARAHANI<small>Iran</small></div><div style="--c:#d0403a">VOLKOV<small>Russia</small></div><div style="--c:#e8c547">ZHAO<small>China</small></div><div style="--c:#4f9be8">ADLER<small>Israel</small></div><div style="--c:#d0465a">ASHFORD<small>United Kingdom</small></div><div style="--c:#c9383a">RYANG<small>North Korea</small></div><div style="--c:#6f7cf0">MOREAU<small>France</small></div><div style="--c:#e2403f">AYDIN<small>Turkey</small></div><div style="--c:#f29a3a">RAO<small>India</small></div><div style="--c:#2fa86a">AL-RASHID<small>Saudi Arabia</small></div><div style="--c:#41b35a">CARDOSO<small>Brazil</small></div></div></aside>
+ <footer class="mbar"><div class="prompts" id="mprompts"></div><div class="ver">BUILD 0.9 · OFFLINE</div></footer>
+ <div id="mconf" class="mconf" data-nav="grid"><div class="cbox"><div class="kick"><i></i><span id="mconfk">Confirm</span></div><h3 id="mconft"></h3><p id="mconfp"></p>
+  <div class="crow"><button class="b" id="mconfno">Cancel</button><button class="b warn" id="mconfyes">Confirm</button></div></div></div>
+</div>
+<div id="loadscr"><div class="lsart" id="lsart"></div><div class="lsvig"></div>
+ <div class="lsbox"><div class="lslogo">US<span>VS</span>IRAN</div><div class="lsflags"><i style="--c:#3b6fd6"></i><i style="--c:#2fa860"></i><i style="--c:#d94848"></i><i style="--c:#e2b13c"></i></div></div>
+ <div class="lsfoot"><div class="lstip" id="lstip"></div><div class="lsr"><div class="lsstage" id="lsstage">DEPLOYING</div><div class="lsbar"><i></i></div></div></div></div>

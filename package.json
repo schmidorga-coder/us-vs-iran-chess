@@ -1,0 +1,35 @@
+{
+  "name": "us-vs-iran-chess",
+  "version": "10.40.0",
+  "description": "US vs IRAN: Voxel Chess. A 3D chess game for the browser (three.js r187), shipped as one offline HTML file.",
+  "main": "build-game.mjs",
+  "scripts": {
+    "build": "node build-game.mjs",
+    "test": "node test-game108.mjs",
+    "test:install-browser": "playwright install chromium"
+  },
+  "keywords": [
+    "chess",
+    "voxel",
+    "threejs",
+    "webgl",
+    "game",
+    "blender",
+    "stockfish"
+  ],
+  "author": "Stefan Andres (https://github.com/schmidorga-coder)",
+  "license": "GPL-3.0-or-later",
+  "type": "commonjs",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/schmidorga-coder/us-vs-iran-chess.git"
+  },
+  "homepage": "https://github.com/schmidorga-coder/us-vs-iran-chess#readme",
+  "private": true,
+  "dependencies": {
+    "chess.js": "^1.4.0",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.64.1",
+    "three": "0.187.0"
+  }
+}

@@ -1,0 +1,32 @@
+// 0.37 World War grand strategy: economy, recruiting, research, army moves, one offensive per turn, AI turns.
+import {chromium} from 'playwright';
+import * as W from './src/world.mjs';
+const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
+{const w=W.newWorld('us',7);ok(w.v===2&&w.cr.us===8&&w.army.r0===3,'v2 state: credits and armies');
+ ok(W.income(w,'us')===W.YIELD.forest,'income = terrain yield');ok(W.recruit(w,'us','r0')&&w.army.r0===4&&w.cr.us===2,'recruit costs credits and adds an army');
+ ok(!W.recruit(w,'us','r0'),'cannot recruit without credits');ok(!W.recruit(w,'us','r1'),'cannot recruit in a foreign region');
+ w.cr.us=40;ok(W.research(w,'us','air')&&W.has(w,'us','air'),'research a tech');ok(W.operation2(w,'r1').fen.split('/')[1]==='ppppppp1','Air Doctrine strips the enemy h-pawn');
+ ok(!!W.launch2(w,'r1')&&!W.canAttack(w,'r3'),'only one offensive per turn');W.resolve2(w,'win');ok(w.own.r1==='us'&&w.army.r1>=1&&w.army.r0>=1,'win moves armies in');
+ ok(W.move(w,'us','r1','r0')&&!W.move(w,'us','r1','r5'),'move only between adjacent owned regions');
+ const c0=w.cr.us;W.endTurn(w);ok(w.turn===2&&w.att===0&&w.cr.us===c0+W.income(w,'us'),'end turn: income paid and offensive refreshed');
+ const old={v:1,player:'ir',seed:1,turn:3,own:W.newWorld('ir',1).own,won:[],lost:0,log:[],pend:null};ok(W.restore(old).v===2,'v1 saves migrate to v2');
+ let moved=0;const w2=W.newWorld('cn',11);for(let i=0;i<15;i++)moved+=W.endTurn(w2).filter(e=>e.win).length;ok(moved>0,'AI nations attack and conquer ('+moved+' captures in 15 turns)');}
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const errs=[];
+const p=await (await b.newContext({viewport:{width:1280,height:720}})).newPage();p.setDefaultTimeout(120000);p.on('pageerror',e=>errs.push(e.message));
+const E=(f,a)=>p.evaluate(f,a),sleep=ms=>p.waitForTimeout(ms),wf=(f,a,t=90000)=>p.waitForFunction(f,a,{timeout:t});
+await p.goto('file://'+process.cwd()+'/'+(process.env.GAME||'game.html')+'#menu',{timeout:180000});await wf(()=>window.__ready,null,180000);
+await E(()=>localStorage.removeItem('usir.world.auto'));await (await p.evaluate(i=>window.__m4r&&__m4r(i),'mworld'),p).click('#mworld');await wf(()=>document.querySelector('#gwpick.on'));
+await p.click('.gwnat[data-n="ru"]');await sleep(2500);
+const story=async()=>{for(let i=0;i<40&&await p.locator('#gwstory.on').count();i++){if(await p.locator('#gwsnext').isVisible())await p.click('#gwsnext');else await p.click('.gwsopt >> nth=0');await sleep(250);}};await story();
+const home='r15';await E(h=>__dbg.world().pick(h),home);await sleep(800);
+await E(()=>{__dbg.world().state.cr.ru=30;});await E(h=>__dbg.world().pick(h),home);const a0=await E(()=>__dbg.world().state.army.r15);await p.click('#gwrec');
+ok(await E(a0=>__dbg.world().state.army.r15===a0+1&&__dbg.world().state.cr.ru===24,a0),'Recruit button adds an army');
+await p.click('#gwdesel');await p.click('.gwtabs [data-t="tech"]');await p.click('[data-tech="logi"]');ok(await E(()=>__dbg.world().state.tech.ru.includes('logi')),'Research tab buys Logistics');
+await p.click('.gwtabs [data-t="orders"]');const t=await E(()=>document.querySelector('.gwrow').dataset.id);await E(x=>__dbg.world().pick(x),t);await sleep(600);
+await p.click('#gwauto');ok(await E(()=>__dbg.world().state.att===1),'Auto-resolve spends the offensive');await sleep(400);await story();
+await p.click('.gwtabs [data-t="powers"]').catch(()=>{});await E(()=>__dbg.world().pick('r15'));await sleep(300);await p.click('#gwdesel');
+await p.click('#gwend');await sleep(1500);await story();ok(await E(()=>__dbg.world().state.turn===2&&__dbg.world().state.att===0),'End turn runs the AI and starts turn 2');
+ok(await E(()=>document.querySelector('.gwlabels span[data-a]')?.dataset.a!==''),'globe labels show army counts');
+await p.click('.gwtabs [data-t="powers"]');ok(await E(()=>document.querySelectorAll('.gwpow').length)>=5,'Powers tab lists the surviving nations');
+await E(()=>__dbg.world().pick('r15'));await sleep(2500);await p.screenshot({path:'/workspace/m29-strategy.jpg',quality:88});
+ok(!errs.length,'no page errors '+errs.join('|'));await b.close();

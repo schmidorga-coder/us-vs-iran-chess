@@ -1,0 +1,6 @@
+node_modules/
+dist/
+scratch/
+*.blend1
+# Rebuildable raw glTF exports (the meshopt-compressed copies live in assets/blender/glb/)
+assets/blender/export/

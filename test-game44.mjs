@@ -1,0 +1,31 @@
+// M36 New Game+ and Endless War
+import {chromium} from 'playwright';import * as W from './src/world.mjs';
+const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
+const win=w=>{for(const r of W.REGIONS)w.own[r.id]=w.player;return w;};
+{const w=win(W.newWorld('fr',7));W.roster(w);w.vet[Object.keys(w.vet)[0]].xp=99;w.tech.fr=['logi'];ok(W.over(w)==='victory','setup: victory');
+ const x=W.newGamePlus(w,11);ok(x.ng===1&&x.player==='fr','NG+ keeps nation, ng=1');ok(x.vet[Object.keys(w.vet)[0]].xp===99,'veterans carry over');ok(x.tech.fr.includes('logi'),'research carries over');
+ const y=W.newWorld('fr',11);const foe=W.REGIONS.find(r=>y.own[r.id]!=='fr').id;ok(x.army[foe]===y.army[foe]+2,'rivals get +2 armies per NG level');
+ ok(W.level2(x,foe)>=W.level2(y,foe),'NG+ battles are at least as hard');ok(W.over(x)===null,'NG+ is a fresh campaign');
+ let z=x;for(let i=0;i<12;i++)z=W.newGamePlus(z);ok(z.ng===W.NG_MAX,'NG+ capped at '+W.NG_MAX);
+ const e=win(W.newWorld('us',3));const f=W.startWave(e);ok(e.endless&&e.wave===1&&f.length===4,'wave 1 flips 4 regions');ok(W.over(e)===null,'endless war continues after victory');
+ ok(f.every(id=>e.own[id]!=='us'&&e.army[id]===3),'risen regions are foreign with 3 armies');ok(!f.includes(W.REGIONS.find(r=>r.home==='us').id),'home region never rises');
+ win(e);const g=W.startWave(e);ok(e.wave===2&&g.length===6&&e.best===2,'wave 2 is bigger, best wave tracked');
+ ok(JSON.stringify(W.restore(W.serialize(e)))===JSON.stringify(e),'endless state round-trips the save');}
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const errs=[];
+const p=await (await b.newContext({viewport:{width:1280,height:720}})).newPage();p.setDefaultTimeout(120000);p.on('pageerror',e=>errs.push(e.message));
+const E=(f,a)=>p.evaluate(f,a),sleep=ms=>p.waitForTimeout(ms),wf=(f,a,t=90000)=>p.waitForFunction(f,a,{timeout:t});
+const skip=async()=>{while(await p.locator('#gwstory.on').count()){if(await p.locator('#gwsnext').isVisible())await p.click('#gwsnext');else await p.click('.gwsopt >> nth=0');await sleep(250);}};
+await p.goto('file://'+process.cwd()+'/'+(process.env.GAME||'game.html')+'#menu',{timeout:180000});await wf(()=>window.__ready,null,180000);
+await E(()=>localStorage.removeItem('usir.world.auto'));await (await p.evaluate(i=>window.__m4r&&__m4r(i),'mworld'),p).click('#mworld');await wf(()=>document.querySelector('#gwpick.on'));
+await p.click('.gwnat[data-n="uk"]');await sleep(1200);await skip();
+await E(()=>{const A=__dbg.world(),w=A.state;for(const k in w.own)w.own[k]='uk';A.state=w;A.overMsg('victory');});await sleep(600);await skip();
+ok(await p.locator('#gwwave').isVisible()&&await p.locator('#gwngp').isVisible(),'victory offers Endless war and New Game+');
+await p.click('#gwwave');await sleep(800);await skip();let s=await E(()=>({e:__dbg.world().state.endless,wv:__dbg.world().state.wave}));ok(s.e&&s.wv===1,'Endless war starts wave 1');
+ok(/Wave/.test(await p.textContent('#gwstats')),'HUD shows the wave');
+await E(()=>{const A=__dbg.world(),w=A.state;for(const k in w.own)w.own[k]='uk';A.state=w;A.overMsg('victory');});await sleep(600);await skip();
+ok(/Next wave/.test(await p.textContent('#gwwave')),'after a wave: Next wave');
+await p.click('#gwngp');await sleep(1500);await skip();s=await E(()=>({ng:__dbg.world().state.ng,e:!!__dbg.world().state.endless}));ok(s.ng===1&&!s.e,'New Game+ 1 started');
+ok(/New Game\+/.test(await p.textContent('#gwstats')),'HUD shows NG+');
+await E(()=>{const A=__dbg.world(),w=A.state;for(const k in w.own)w.own[k]='uk';w.endless=true;w.wave=3;w.best=3;A.state=w;A.overMsg('victory');});await sleep(800);await skip();
+await p.screenshot({path:'/workspace/m36-endless.jpg',quality:88});
+ok(errs.length===0,'no page errors '+errs.join('|'));await b.close();

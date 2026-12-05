@@ -1,0 +1,45 @@
+import {chromium} from 'playwright';
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const ctx=await b.newContext({viewport:{width:1280,height:720}});
+const errs=[];const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
+const url='file://'+process.cwd()+'/game.html#menu';
+async function page(){const p=await ctx.newPage();p.setDefaultTimeout(120000);p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});p.on('pageerror',e=>errs.push('pageerror: '+e.message));
+ await p.goto(url,{timeout:180000});await p.waitForFunction(()=>window.__ready,null,{timeout:180000});await p.waitForTimeout(1500);return p;}
+let P=await page();const s=ms=>P.waitForTimeout(ms);
+const st=()=>P.evaluate(()=>__dbg.war().state());
+// click through whatever War Room modal is showing, preferring the given answers
+async function through(until,pref=['skip','trust','ok','go','duel','n','auto'],max=40){for(let i=0;i<max;i++){if(await P.evaluate(until))return true;
+  const a=await P.evaluate(pr=>{const m=document.querySelector('#wmodal.on');if(!m)return null;for(const k of pr){const b=m.querySelector(`[data-a="${k}"]`);if(b){b.click();return k;}}return 'none';},pref);await s(a?500:900);}return P.evaluate(until);}
+await (await P.evaluate(i=>window.__m4r&&__m4r(i),'mwar'),P).click('#mwar');await s(1200);
+ok(await P.evaluate(()=>document.querySelector('#war.on')&&document.querySelectorAll('.wnat').length===4),'War Room opens with four nations to choose');
+await P.click('.wnat[data-a="n:us"]');await s(800);
+ok(await P.evaluate(()=>document.querySelectorAll('#wmap .wsec').length===16&&document.querySelectorAll('#wmap .wsec.own').length===4),'map shows 16 land sectors, 4 of them yours');
+ok(await P.evaluate(()=>document.querySelectorAll('#wmap .wsec.tgt').length>0),'enemy borders you can attack are highlighted');
+await P.click('.wtabs [data-t="armory"]');await s(300);await P.click('[data-buy="drone"]');await s(300);
+let w=await st();ok(w.kit.us.drone===1&&w.supply.us===1,'Armory: buying a Drone spends 3 supply');
+await P.click('#wmap .wsec[data-s="s6"]');await s(400);ok(await P.isVisible('#wgo'),'selecting an enemy border sector offers an offensive');
+await P.evaluate(()=>{__dbg.war().state().hand.ru=[];});await P.click('#wgo');await s(600);
+ok(await through(()=>__dbg.warb()&&!document.querySelector('#war.on'),['skip','trust','ok','go','duel']),'card exchange leads to a 1 v 1 battle at the table');
+await P.waitForFunction(()=>__dbg.wsp(),null,{timeout:20000});await s(3000);
+let g=await P.evaluate(()=>__dbg.wsp());
+ok(g&&g.sp.b1&&g.sp.b1.k==='drone','your Drone rides on the b1 knight');
+ok(await P.evaluate(()=>__dbg.wtags())>=1,'tagged pieces carry a marker on the board');
+ok(g.moves.includes('N^b3'),'drone jump b1-b3 is offered as a legal move');
+await P.evaluate(()=>__dbg.tryMove('b1','b3'));await P.waitForFunction(()=>!__dbg.state().busy,null,{timeout:30000});await s(1500);
+g=await P.evaluate(()=>__dbg.wsp());ok(/^rnbqkbnr\/pppppppp\/8\/8\/8\/1N6\//.test(g.fen)||g.sp.b3?.k==='drone','drone jumped to b3 and keeps its tag');
+await P.waitForFunction(()=>/ w /.test(__dbg.wsp().fen),null,{timeout:60000});
+ok(true,'the AI answers in a war battle');
+await P.evaluate(()=>__dbg.end('TEST','VICTORY'));await s(1500);
+ok(await P.evaluate(()=>document.querySelector('#endnext').textContent==='RETURN TO WAR ROOM'&&getComputedStyle(document.querySelector('#endnext')).display!=='none'),'end screen offers Return to War Room');
+ok(await P.evaluate(()=>localStorage.getItem('vcs.save')===null||!JSON.parse(localStorage.getItem('vcs.save')).war),'war battles are not written to the normal autosave');
+await P.click('#endnext');await s(1200);
+ok(await P.evaluate(()=>!!document.querySelector('#war.on')&&/Victory/i.test(document.querySelector('#wbox').textContent)),'back in the War Room with a victory report');
+w=await st();ok(w.owner.s6==='us'&&w.kit.us.drone===0,'Twin Rivers captured and the drone used up');
+ok(await through(()=>{const t=__dbg.war().state();return t&&t.round===2&&t.phase==='plan'&&!document.querySelector('#wmodal.on')&&!__dbg.warb();},['n','skip','trust','ok','go','auto']),'AI round, diplomacy and any defence resolve into round 2');
+await P.click('#wsave');await s(400);await P.click('#wbox [data-a="1"]');await s(400);
+ok(await P.evaluate(()=>!!localStorage.getItem('usir.war.1')),'war saved to slot 1');
+await P.close();P=await page();
+await (await P.evaluate(i=>window.__m4r&&__m4r(i),'mwar'),P).click('#mwar');await s(1200);ok(await P.isVisible('#wbox [data-a="1"]'),'start screen offers to load slot 1 after a reload');
+await P.click('#wbox [data-a="1"]');await s(800);w=await st();ok(w.round===2&&w.owner.s6==='us','loaded war resumes at round 2 with the captured sector');
+await P.click('#wexit');await s(800);ok(await P.evaluate(()=>!document.querySelector('#war.on')&&document.querySelector('#menu').classList.contains('live')),'Exit returns to the main menu');
+ok(errs.length===0,'no console errors '+JSON.stringify(errs.slice(0,3)));await b.close();

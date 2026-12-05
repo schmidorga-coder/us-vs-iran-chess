@@ -1,0 +1,26 @@
+// 8.3 · Diplomacy tab in World War: propose, sanction, UN vote, German, no errors.
+import {chromium} from 'playwright';
+const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const ctx=await b.newContext({viewport:{width:1280,height:720}});const errs=[];
+await ctx.addInitScript(()=>{localStorage.setItem('usir.first','1');localStorage.setItem('usir.tutDone','1');localStorage.removeItem('usir.world');});
+const P=await ctx.newPage();P.setDefaultTimeout(20000);P.on('pageerror',e=>errs.push(e.message));P.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+await P.goto('file://'+process.cwd()+'/game.html#menu',{timeout:180000});await P.waitForFunction(()=>window.__ready,null,{timeout:180000});await P.waitForTimeout(1500);
+const s=ms=>P.waitForTimeout(ms),E=f=>P.evaluate(f);
+await E(()=>__dbg.menu());await s(600);await E(()=>window.__m4r&&__m4r('mworld'));await P.click('#mworld');await P.waitForFunction(()=>document.querySelector('#gwpick.on'));
+await P.click('.gwnat[data-n="us"]');await P.waitForFunction(()=>document.querySelector('#gwglobe canvas'));await s(2000);
+await E(()=>{const g=document.querySelector('#gwstory');g&&g.classList.remove('on');});await P.click('.gwtabs [data-t="diplo"]');await s(400);
+ok(await E(()=>document.querySelectorAll('.gwdip').length===11),'diplomacy tab lists 11 other nations');
+ok(await E(()=>!!document.querySelector('#gwunvote')&&document.querySelectorAll('#gwunres option').length===4),'UN assembly with 4 resolutions');
+await P.click('.gwdip[data-dn="ir"] [data-dp="sanction"]');await s(300);
+ok(await E(()=>/Sanctioned/.test(document.querySelector('.gwdip[data-dn="ir"] small').textContent)),'sanctioning Iran shows in the list');
+ok(await E(()=>[...document.querySelectorAll('[data-dp]')].every(b=>b.disabled)),'one action per turn: buttons locked');
+await P.click('#gwend').catch(async()=>{await E(()=>[...document.querySelectorAll('button')].find(b=>/end turn/i.test(b.textContent)).click());});await s(1500);await E(()=>{const g=document.querySelector('#gwstory');g&&g.classList.remove('on');});
+await E(()=>{const t=document.querySelector('.gwtabs [data-t="diplo"]');t&&t.click();});await s(300);
+await P.selectOption('#gwunres','aid');await P.selectOption('#gwuntgt','br');await P.click('#gwunvote');await s(400);
+ok(await E(()=>!!document.querySelector('#gwlastvote')&&document.querySelectorAll('#gwlastvote .gwvt i').length>=10),'UN vote result with every nation\'s ballot');
+await P.screenshot({path:'/workspace/a83-diplo.jpg',quality:80});
+await E(()=>__m4.opt('lang','de'));await s(800);
+ok(await E(()=>/Diplomatie/.test(document.querySelector('.gwtabs').textContent)&&/UN-Vollversammlung/.test(document.querySelector('.gwun').textContent)),'German: Diplomatie / UN-Vollversammlung');
+await P.screenshot({path:'/workspace/a83-de.jpg',quality:80});
+ok(errs.length===0,'no errors '+errs.slice(0,3).join(' | '));await b.close();

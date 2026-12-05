@@ -1,0 +1,55 @@
+// Replays: a finished match is recorded, can be watched with seek/step, cut into a highlight reel and exported as WebM.
+import {chromium} from 'playwright';
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required']});
+const ctx=await b.newContext({viewport:{width:1280,height:720},acceptDownloads:true});const p=await ctx.newPage();p.setDefaultTimeout(120000);
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
+const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
+const wf=(f,a,t=60000)=>p.waitForFunction(f,a,{timeout:t});
+const shot=n=>p.screenshot({path:`/tmp/m10-${n}.png`});
+await p.goto('file://'+process.cwd()+'/game.html#menu',{timeout:180000});await wf(()=>window.__ready,null,180000);await p.waitForTimeout(1200);
+await p.evaluate(()=>localStorage.removeItem('usir.replays'));
+await (await p.evaluate(i=>window.__m4r&&__m4r(i),'mmp'),p).click('#mmp');await p.waitForTimeout(400);await p.click('.mpc[data-m="hot"]');await p.waitForTimeout(300);await p.click('#mpgo');
+await wf(()=>__dbg.net().NET==='hot'&&__dbg.state().mode==='duel'&&!__dbg.state().busy,null,90000);await p.waitForTimeout(1500);
+for(const [f,t] of [['e2','e4'],['e7','e5'],['d1','h5'],['b8','c6'],['f1','c4'],['g8','f6'],['h5','f7']]){await wf(()=>!__dbg.state().busy,null,90000);ok(await p.evaluate(([f,t])=>__dbg.tryMove(f,t),[f,t]),'move '+f+t);}
+await wf(()=>__dbg.state().end==='1',null,120000);
+const L=await p.evaluate(()=>__dbg.rp.list());ok(L.length===1&&L[0].moves.length===7&&L[0].kind==='HOT-SEAT','match recorded');
+ok(L[0].moves[6]==='Qxf7#'&&L[0].meta[6].mate,'mate in meta');
+await p.evaluate(()=>__dbg.menu());await p.waitForTimeout(600);await (await p.evaluate(i=>window.__m4r&&__m4r(i),'mbrep'),p).click('#mbrep');await wf(()=>document.getElementById('mrep').classList.contains('on'));await p.waitForTimeout(900);
+ok(await p.evaluate(()=>document.querySelectorAll('#rplist .rpo').length===1&&/Qxf7#/.test(document.querySelector('#rpbrief').textContent)),'pane lists replay + highlight');
+await shot('pane');
+await p.click('#rpwatch');await wf(()=>__dbg.rp.state()&&document.body.classList.contains('rpl'),null,60000);
+ok(await p.evaluate(()=>!__dbg.tryMove('e2','e4')),'board locked during replay');
+await wf(()=>__dbg.rp.state().i>=3,null,90000);await shot('watch');
+ok(await p.evaluate(()=>getComputedStyle(document.getElementById('rpbar')).opacity)>'0.5','transport bar visible');
+await p.evaluate(()=>__dbg.rp.toggle());await p.evaluate(()=>__dbg.rp.go(2));await wf(()=>__dbg.rp.state().pend==null&&!__dbg.state().busy);
+ok(await p.evaluate(()=>__dbg.rp.state().i===2&&__dbg.G().history().length===2&&__dbg.G().fen().includes('4p3/4P3')),'seek to ply 2');
+await p.keyboard.press('ArrowRight');await wf(()=>__dbg.rp.state().i===3&&!__dbg.state().busy);ok(true,'step forward with arrow key');
+await p.keyboard.press('End');await wf(()=>__dbg.rp.state().i===7&&__dbg.rp.state().pend==null);ok(await p.evaluate(()=>__dbg.G().isCheckmate()),'seek to end shows mate');
+await p.keyboard.press('Home');await wf(()=>__dbg.rp.state().i===0&&__dbg.rp.state().pend==null);
+await p.keyboard.press('Space');await wf(()=>__dbg.state().end==='1',null,180000);
+ok(await p.evaluate(()=>document.getElementById('endh').textContent==='REPLAY COMPLETE'&&document.getElementById('endnext').textContent==='WATCH AGAIN'),'replay end card');
+ok((await p.evaluate(()=>__dbg.rp.list().length))===1,'replay did not record itself');
+await p.click('#endnext');await wf(()=>__dbg.rp.state().play&&__dbg.state().end!=='1');ok(true,'watch again restarts');
+await p.keyboard.press('h');await wf(()=>__dbg.rp.state().reel&&__dbg.rp.state().reel.st==='pre');await p.waitForTimeout(500);
+ok(await p.evaluate(()=>document.getElementById('rpcap').classList.contains('on')&&/Checkmate/.test(document.getElementById('rpcap').textContent)),'highlight caption');await shot('reel');
+await wf(()=>!__dbg.rp.state().reel,null,120000);ok(true,'reel finished');
+await p.keyboard.press('Escape');await p.waitForTimeout(800);ok(await p.evaluate(()=>!__dbg.rp.state()&&document.getElementById('mrep').classList.contains('on')),'Esc returns to Replays pane');
+const dl=p.waitForEvent('download',{timeout:180000});await p.click('#rpexp');const d=await dl;
+const sz=await p.evaluate(()=>__dbg.rp.blob()&&__dbg.rp.blob().size);ok(sz>5000&&/\.webm$/.test(d.suggestedFilename()),'exported webm '+sz+' bytes '+d.suggestedFilename());
+await wf(()=>__dbg.rp.state()&&!__dbg.rp.state().reel);await p.keyboard.press('Escape');await wf(()=>document.getElementById('mrep').classList.contains('on'));await p.waitForTimeout(600);
+await p.click('#rpdel');await wf(()=>document.getElementById('mconf').classList.contains('on'));await p.waitForTimeout(300);console.log(await p.evaluate(()=>JSON.stringify({n:__dbg.rp.list().map(r=>[r.id,r.kind,r.moves.length]),t:document.getElementById('mconft').textContent})));await p.click('#mconfyes');await p.waitForTimeout(300);console.log(await p.evaluate(()=>JSON.stringify({n:__dbg.rp.list().length,h:document.getElementById('rplist').textContent.slice(0,80)})));ok(await wf(()=>__dbg.rp.list().length===0&&/NO RECORDINGS/.test(document.getElementById('rplist').textContent),null,10000).then(()=>true,()=>false),'delete');
+// 2 v 2: record a hot-seat team game, then seek through it
+await p.keyboard.press('Escape');await p.waitForTimeout(500);await (await p.evaluate(i=>window.__m4r&&__m4r(i),'mmp'),p).click('#mmp');await p.waitForTimeout(400);await p.click('.mpc[data-m="hot4"]');await p.waitForTimeout(300);await p.click('#mpgo');
+await wf(()=>__dbg.net().NET==='hot4'&&__dbg.state().mode==='team'&&!__dbg.state().busy,null,30000).catch(async e=>{console.log(await p.evaluate(()=>JSON.stringify({net:__dbg.net().NET,mode:__dbg.state().mode,busy:__dbg.state().busy,rp:__dbg.rp.state(),menu:document.getElementById('menu').className,pane:[...document.querySelectorAll('.mpane.on')].map(x=>x.id)})));await p.screenshot({path:'/tmp/g17fail.png'});throw e;});
+const seq=[];for(let k=0;k<8;k++){await wf(()=>!__dbg.state().busy,null,90000);const t=await p.evaluate(k=>{const T=__dbg.rp.team(),m=T.legal[(k*7)%T.legal.length];__dbg.rp.move4(m);return {b:T.b,m};},k);seq.push(t);}
+await wf(()=>!__dbg.state().busy,null,90000);const fin=await p.evaluate(()=>__dbg.rp.team().b);
+await p.evaluate(()=>__dbg.rp.record('TEST LINE','TEAM VICTORY'));const T4=await p.evaluate(()=>__dbg.rp.list()[0]);ok(T4.mode==='team'&&T4.m4.length===8,'team match recorded');
+await p.evaluate(()=>__dbg.menu());await p.waitForTimeout(600);await (await p.evaluate(i=>window.__m4r&&__m4r(i),'mbrep'),p).click('#mbrep');await wf(()=>document.getElementById('mrep').classList.contains('on'));await p.waitForTimeout(500);await p.click('#rpwatch');await wf(()=>document.getElementById('mconf').classList.contains('on'));ok(true,'leaving a live game asks first');await p.click('#mconfyes');await wf(()=>__dbg.rp.state()&&__dbg.state().mode==='team',null,60000);await p.evaluate(()=>__dbg.rp.toggle());
+await p.evaluate(()=>__dbg.rp.go(4));await wf(()=>__dbg.rp.state().pend==null&&!__dbg.state().busy);
+ok(JSON.stringify(await p.evaluate(()=>__dbg.rp.team().b))===JSON.stringify(seq[4].b),'team seek to ply 4 matches live board');
+await p.evaluate(()=>__dbg.rp.go(8));await wf(()=>__dbg.rp.state().pend==null&&!__dbg.state().busy);
+ok(JSON.stringify(await p.evaluate(()=>__dbg.rp.team().b))===JSON.stringify(fin),'team seek to end matches final board');
+await p.evaluate(()=>__dbg.rp.go(6));await wf(()=>__dbg.rp.state().pend==null&&!__dbg.state().busy);await p.keyboard.press('ArrowRight');await wf(()=>__dbg.rp.state().i===7&&!__dbg.state().busy);
+await p.keyboard.press('ArrowRight');await wf(()=>__dbg.rp.state().i===8&&!__dbg.state().busy);ok(JSON.stringify(await p.evaluate(()=>__dbg.rp.team().b))===JSON.stringify(fin),'team step-play reaches final board');
+await p.screenshot({path:'/tmp/m10-team.png'});await p.keyboard.press('Escape');
+ok(!errs.length,'no page errors '+errs.join('|'));await b.close();

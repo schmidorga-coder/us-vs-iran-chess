@@ -1,0 +1,156 @@
+[
+  {
+    "name": "board_tile",
+    "verts": 112,
+    "faces": 216,
+    "bytes_raw": 25320
+  },
+  {
+    "name": "board_frame",
+    "verts": 168,
+    "faces": 324,
+    "bytes_raw": 36196
+  },
+  {
+    "name": "board_slab",
+    "verts": 56,
+    "faces": 108,
+    "bytes_raw": 12896
+  },
+  {
+    "name": "board_corner",
+    "verts": 112,
+    "faces": 216,
+    "bytes_raw": 25336
+  },
+  {
+    "name": "props_desert",
+    "props": [
+      "sandbag",
+      "crate",
+      "barrel",
+      "palm",
+      "tent",
+      "rock",
+      "mast"
+    ],
+    "bytes_raw": 441356
+  },
+  {
+    "name": "props_arctic",
+    "props": [
+      "rock",
+      "pine",
+      "igloo",
+      "ice",
+      "dish"
+    ],
+    "bytes_raw": 196396
+  },
+  {
+    "name": "props_jungle",
+    "props": [
+      "tree",
+      "rock",
+      "ruin",
+      "fern",
+      "column"
+    ],
+    "bytes_raw": 258936
+  },
+  {
+    "name": "props_urban",
+    "props": [
+      "barrier",
+      "cone",
+      "lamp",
+      "crate",
+      "rubble"
+    ],
+    "bytes_raw": 198304
+  },
+  {
+    "name": "props_naval",
+    "props": [
+      "cone",
+      "lamp",
+      "crate",
+      "block"
+    ],
+    "bytes_raw": 148800
+  },
+  {
+    "name": "props_space",
+    "props": [
+      "rock",
+      "dish",
+      "dome",
+      "antenna"
+    ],
+    "bytes_raw": 143024
+  },
+  {
+    "name": "props_lava",
+    "props": [
+      "rock",
+      "spike",
+      "crystal",
+      "lamp"
+    ],
+    "bytes_raw": 124172
+  },
+  {
+    "name": "props_night",
+    "props": [
+      "lamp",
+      "crate",
+      "fence",
+      "tower"
+    ],
+    "bytes_raw": 201904
+  },
+  {
+    "name": "props_sakura",
+    "props": [
+      "tree_pink",
+      "lamp",
+      "lantern",
+      "rock"
+    ],
+    "bytes_raw": 202844
+  },
+  {
+    "name": "props_cyber",
+    "props": [
+      "lamp_neon",
+      "block",
+      "pyramid"
+    ],
+    "bytes_raw": 97436
+  },
+  {
+    "name": "props_classic",
+    "props": [
+      "lamp",
+      "column",
+      "candle"
+    ],
+    "bytes_raw": 142188
+  },
+  {
+    "name": "props_snow",
+    "props": [
+      "tree",
+      "rock",
+      "snowman",
+      "lamp"
+    ],
+    "bytes_raw": 207436
+  },
+  {
+    "name": "warroom",
+    "verts": 28704,
+    "faces": 52624,
+    "bytes_raw": 4957380
+  }
+]

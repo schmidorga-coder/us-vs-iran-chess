@@ -1,0 +1,36 @@
+// 9.0 · Linked Theatres in World War: tab, auto-resolve, a real theatre battle feeding back, alliance arcs on the globe, UN menu kept, German.
+import {chromium} from 'playwright';
+const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const ctx=await b.newContext({viewport:{width:1280,height:720}});const errs=[];
+await ctx.addInitScript(()=>{localStorage.setItem('usir.first','1');localStorage.setItem('usir.tutDone','1');localStorage.removeItem('usir.world');});
+const P=await ctx.newPage();P.setDefaultTimeout(120000);P.on('pageerror',e=>{errs.push(e.message);console.log('STACK',e.stack)});P.on('console',m=>{if(m.type()==='error'){errs.push(m.text());console.log('CERR',m.text(),JSON.stringify(m.location()))}});
+await P.goto('file://'+process.cwd()+'/game.html#menu',{timeout:180000});await P.waitForFunction(()=>window.__ready,null,{timeout:180000});await P.waitForTimeout(1500);
+const s=ms=>P.waitForTimeout(ms),E=f=>P.evaluate(f),wf=f=>P.waitForFunction(f,null,{timeout:120000});
+const nostory=()=>E(()=>{const g=document.querySelector('#gwstory');g&&g.classList.remove('on');});
+await E(()=>__dbg.menu());await s(600);await E(()=>window.__m4r&&__m4r('mworld'));await P.click('#mworld');await wf(()=>document.querySelector('#gwpick.on'));
+await P.click('.gwnat[data-n="us"]');await wf(()=>document.querySelector('#gwglobe canvas'));await s(2000);await nostory();
+await P.click('.gwtabs [data-t="lt"]');await s(300);
+ok(await E(()=>document.querySelectorAll('.gwlt').length===5),'five linked theatre boards');
+await P.click('[data-ltauto="cyber"]');await s(300);
+ok(await E(()=>!!document.querySelector('#gwltlast')&&!!__dbg.world().state.lt.hist[0]),'auto-resolve shows the cross-board effects');
+ok(await E(()=>[...document.querySelectorAll('[data-ltgo]')].every(b=>b.disabled)),'one theatre op per turn');
+await P.click('#gwend');await s(1500);await nostory();await E(()=>document.querySelector('.gwtabs [data-t="lt"]').click());await s(300);
+const before=await E(()=>JSON.stringify(__dbg.world().state.lt.sup.us));
+await P.click('[data-ltgo="sea"]');await wf(()=>window.__ready&&!document.querySelector('#world.on'));await wf(()=>!__dbg.state().busy);await s(2500);
+ok(await E(()=>__dbg.state().fen.startsWith('rrbqkbrr')),'sea theatre battle uses the fleet board');
+await P.screenshot({path:'/workspace/a90-sea.jpg',quality:80});
+await E(()=>__dbg.end('TEST','VICTORY'));await s(1200);await P.click('#endnext');await wf(()=>document.querySelector('#world.on'));await s(800);await nostory();
+ok(await E(()=>__dbg.world().state.lt.sup.us.sea>=1&&!__dbg.world().state.lt.pend),'victory raises sea superiority on the world map (was '+before+')');
+// alliances on the globe
+await E(()=>{const A=__dbg.world(),w=A.state;w.dip=w.dip||{rel:{},ally:{},trade:{},sanc:{},cease:0,acted:-1,votes:[],next:5};w.dip.ally['br|us']=w.turn+5;w.dip.trade['cn|us']=w.turn+5;A.state=w;A.back();});await s(800);
+ok(await E(()=>__dbg.world().globe.allies===1&&__dbg.world().globe.dipArcs>=2),'globe draws the alliance and trade arcs');
+await nostory();await E(()=>document.querySelector('.gwtabs [data-t="diplo"]').click());await s(300);
+await P.selectOption('#gwunres','aid');await P.selectOption('#gwuntgt','br');await P.click('.gwdip [data-dp="trade"]:not([disabled])').catch(()=>{});await s(400);
+ok(await E(()=>document.querySelector('#gwunres').value==='aid'&&document.querySelector('#gwuntgt').value==='br'),'UN menu keeps its selection after a redraw');
+await E(()=>document.querySelector('.gwtabs [data-t="lt"]').click());await s(300);
+await P.screenshot({path:'/workspace/a90-theatres.jpg',quality:80});
+await E(()=>__m4.opt('lang','de'));await s(800);
+ok(await E(()=>/Schauplätze/.test(document.querySelector('.gwtabs').textContent)&&/Luft/.test(document.querySelector('#gwside').textContent)),'German: Schauplätze, Luft');
+await P.screenshot({path:'/workspace/a90-de.jpg',quality:80});
+ok(errs.length===0,'no errors '+errs.slice(0,3).join(' | '));await b.close();

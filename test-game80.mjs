@@ -1,0 +1,13 @@
+import {chromium} from 'playwright';
+const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:1600,height:900}});
+const errs=[];p.on('pageerror',e=>errs.push(e.message));let f=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)f++;};
+await p.addInitScript(()=>{localStorage.setItem('usir.first','1');localStorage.setItem('usir.tutDone','1');});
+await p.goto('file://'+process.cwd()+'/game.html',{timeout:420000});await p.waitForFunction(()=>window.__ready,null,{timeout:420000});await p.waitForTimeout(1500);
+await p.evaluate(()=>__m4.opt('lang','de'));await p.waitForTimeout(400);
+await p.evaluate(()=>{__m4r('mcoop');document.getElementById('mcoop').click()});await p.waitForTimeout(1500);
+const t=await p.evaluate(()=>document.getElementById('coopov')?.textContent||'');ok(/KOOP-EINSÄTZE/.test(t)&&/Morgenflut/.test(t)&&/Zwei Spieler/.test(t),'co-op ops in German');
+await p.keyboard.press('Escape');await p.waitForTimeout(600);ok(await p.evaluate(()=>!document.getElementById('coopov')),'Escape closes co-op ops');
+await p.evaluate(()=>{__m4r('mstory');document.getElementById('mstory').click()});await p.waitForTimeout(1800);ok(await p.evaluate(()=>/Das schwarze Feld/.test(document.getElementById('story').textContent)),'story card in German');
+await p.screenshot({path:'/workspace/a5-after44-story-de.jpg',type:'jpeg',quality:70});
+await p.evaluate(()=>__m4.opt('lang','en'));await p.waitForTimeout(400);ok(await p.evaluate(()=>/The Black Square/.test(document.getElementById('story').textContent)),'back to English');
+ok(!errs.length,'no page errors '+errs.join('|'));console.log(f?'FAILED '+f:'ALL PASS');await b.close();process.exit(f?1:0);

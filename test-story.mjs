@@ -1,0 +1,15 @@
+import {NODES,newStory,advance,node,validate,rule,allLines,CHAPTERS} from './src/story.mjs';
+let p=0,f=0;const ok=(c,m)=>{c?p++:f++;console.log((c?'PASS ':'FAIL ')+m);};
+ok(validate().length===0,'every link and speaker resolves '+validate());
+const run=(choices,res)=>{const s=newStory();let i=0,j=0,guard=0;while(node(s).t!=='end'&&guard++<200){const n=node(s);if(n.t==='choice')advance(s,choices[i++]);else if(n.t==='battle')advance(s,res[j++]);else advance(s);}return s;};
+let s=run([0,0],['win','win','win','win']);ok(s.at==='eT','trusting Zhao and winning the final gives the gold ending');ok(s.flags.allyIR&&s.flags.trustCN,'choices are remembered as flags');
+ok(s.path.includes('c2ir')&&s.path.includes('c4ir'),'choosing Farahani changes later scenes');ok(s.path.includes('b3'),'trusting Zhao leads to the drone battle');
+s=run([1,1],['loss','loss','loss','win']);ok(s.at==='eA','accusing Zhao and winning gives the silver ending');ok(s.path.includes('c2ru')&&s.path.includes('b3a')&&s.path.includes('c1l'),'Volkov route, trial battle, loss scenes');
+s=run([0,1],['win','win','win','loss']);ok(s.at==='eL','losing the final gives the bronze ending');
+s=run([0,0],['draw','win','win','draw']);ok(s.at==='eL','a draw counts as a loss');
+ok(rule([{if:'!x',to:'a'},{to:'b'}],{})==='a'&&rule([{if:'!x',to:'a'},{to:'b'}],{x:1})==='b','negated rules');
+ok(NODES.b3.op.specials.b1.k==='drone','story battles can carry War Room special units');
+ok(allLines().length>=30&&allLines().every(l=>l.t.length<160),'enough short voiced lines: '+allLines().length);
+ok(CHAPTERS.every(c=>NODES[c.at]&&NODES[c.at].ch===c.n),'chapter entry points match');
+let ends=new Set();for(const a of [0,1])for(const b of [0,1])for(const r of ['win','loss'])ends.add(run([a,b],['win','win','win',r]).at);ok(ends.size===3,'three endings reachable');
+console.log(`${p} passed, ${f} failed`);process.exitCode=f?1:0;

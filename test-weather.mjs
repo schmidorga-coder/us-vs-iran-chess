@@ -1,0 +1,11 @@
+import fs from 'fs';fs.copyFileSync('src/weather.js','./.wx-t.mjs');
+const W=await import('./.wx-t.mjs');let f=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)f++;};
+ok(W.resolve('auto','theme','arctic').wx==='snow','auto arctic snow');ok(W.resolve('auto','theme','desert').wx==='sand','auto desert sand');
+ok(W.resolve('auto','theme','classic').wx==='clear','auto classic clear');ok(W.resolve('rain','night','x').tod==='night','explicit');
+ok(W.resolve('bogus','bogus','x').wx==='clear'&&W.resolve('bogus','bogus','x').tod==='theme','bad values safe');
+ok(W.resolve('random','day','x',()=>.99).wx==='fog','random seeded');
+ok(W.count('rain','low')<W.count('rain','med')&&W.count('rain','med')<W.count('rain','ultra'),'counts scale with preset');
+ok(W.count('rain','ultra')===2600&&W.count('fog','ultra')===0&&W.count('clear','high')===0,'count values');
+ok(W.cyclePhase(0)[0]==='dawn'&&W.cyclePhase(130)[0]==='day'&&W.cyclePhase(479)[0]==='night'&&W.cyclePhase(480)[0]==='dawn','cycle phases');
+ok(W.resolve('clear','cycle','x').tod==='cycle','cycle resolves');
+console.log(f?f+' failed':'all passed');process.exitCode=f?1:0;

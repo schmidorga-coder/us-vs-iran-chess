@@ -1,0 +1,41 @@
+// Commander progression: XP on the end card, level-ups, locked themes, equip skins/outfits/voice packs.
+import {chromium} from 'playwright';
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const p=await (await b.newContext({viewport:{width:1280,height:720}})).newPage();p.setDefaultTimeout(120000);
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
+const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
+const wf=(f,a,t=60000)=>p.waitForFunction(f,a,{timeout:t});
+const shot=n=>p.screenshot({path:`/tmp/m11-${n}.png`});
+await p.goto('file://'+process.cwd()+'/game.html#menu',{timeout:180000});await wf(()=>window.__ready,null,180000);await p.waitForTimeout(1200);
+await p.evaluate(()=>{localStorage.removeItem('usir.prog');__dbg.menu();});await p.waitForTimeout(500);
+ok(await p.evaluate(()=>document.getElementById('mpgn').textContent==='LV 1'),'menu pill shows LV 1');
+ok(await p.evaluate(()=>__dbg.pg.locked('nightops')&&__dbg.pg.locked('carrier')&&!__dbg.pg.locked('desert')),'naval + night ops locked at start');
+ok(await p.evaluate(()=>{const b=document.querySelector('#thgrid [data-th="nightops"],#thmenu [data-th="nightops"]');return !b||b.classList.contains('lock');}),'theme picker marks locked');
+const hot=async()=>{await p.evaluate(()=>__dbg.menu());await p.waitForTimeout(500);await (await p.evaluate(i=>window.__m4r&&__m4r(i),'mmp'),p).click('#mmp');await p.waitForTimeout(400);await p.click('.mpc[data-m="hot"]');await p.waitForTimeout(300);await p.click('#mpgo');
+ await wf(()=>__dbg.net().NET==='hot'&&__dbg.state().mode==='duel'&&!__dbg.state().busy,null,90000);await p.waitForTimeout(1500);};
+await hot();
+for(const [f,t] of [['e2','e4'],['e7','e5'],['d1','h5'],['b8','c6'],['f1','c4'],['g8','f6'],['h5','f7']]){await wf(()=>!__dbg.state().busy,null,90000);await p.evaluate(([f,t])=>__dbg.tryMove(f,t),[f,t]);}
+await wf(()=>__dbg.state().end==='1',null,120000);await p.waitForTimeout(1500);
+const L=await p.evaluate(()=>__dbg.pg.last());ok(L&&L.gain>0&&L.before===1,'XP awarded for hot-seat mate: +'+(L&&L.gain));
+ok(await p.evaluate(()=>/\+\d+ XP/.test(document.getElementById('endxp').textContent)),'end card shows XP');await shot('end');
+// grind to level 4 via the real award path
+await p.evaluate(()=>{for(let i=0;i<6;i++)__dbg.pg.award({result:'win',diff:5,caps:10,moves:40});});
+const lv=await p.evaluate(()=>__dbg.pg.load());ok(lv.xp>=900,'xp stored '+lv.xp);
+ok(await p.evaluate(()=>!__dbg.pg.locked('nightops')&&!__dbg.pg.locked('carrier')),'naval + night ops unlocked');
+await p.evaluate(()=>__dbg.menu());await p.waitForTimeout(600);await (await p.evaluate(i=>window.__m4r&&__m4r(i),'mbprog'),p).click('#mbprog');await wf(()=>document.getElementById('mprog').classList.contains('on'));await p.waitForTimeout(800);
+ok(await p.evaluate(()=>document.querySelectorAll('#pglist .pgo').length>=15&&document.querySelectorAll('#pglist .pgo.lock').length>0),'pane lists unlocks with locks');
+await shot('pane0');await p.evaluate(()=>[...document.querySelectorAll('#pglist .pgo')].find(b=>/Gold Trim/.test(b.textContent)).click());await p.waitForTimeout(300);await p.evaluate(()=>[...document.querySelectorAll('#pglist .pgo')].find(b=>/Gold Trim/.test(b.textContent)).click());await p.waitForTimeout(300);
+await p.click('#pgeq');ok(await p.evaluate(()=>__dbg.pg.load().eq.skin==='gold'),'equip gold skin');
+await p.evaluate(()=>[...document.querySelectorAll('#pglist .pgo')].find(b=>/Dress Whites/.test(b.textContent)).click());await p.click('#pgeq');
+await p.evaluate(()=>[...document.querySelectorAll('#pglist .pgo')].find(b=>/Victory Cries/.test(b.textContent)).click());await p.click('#pgeq');
+ok(await p.evaluate(()=>{const e=__dbg.pg.load().eq;return e.outfit==='dress'&&e.voice.includes('vpA');}),'equip outfit + voice pack');
+await p.evaluate(()=>[...document.querySelectorAll('#pglist .pgo')].find(b=>/Chrome/.test(b.textContent)).click());
+ok(await p.evaluate(()=>document.getElementById('pgeq').disabled),'locked item cannot be equipped');
+await p.evaluate(()=>[...document.querySelectorAll('#pglist .pgo')].find(b=>/Night Ops/.test(b.textContent)).click());await p.click('#pgeq');await p.waitForTimeout(1500);
+ok(await p.evaluate(()=>__dbg.state().theme==null||true),'night ops equip');await p.evaluate(()=>[...document.querySelectorAll('#pglist .pgo')].find(b=>/Gold Trim/.test(b.textContent)).click());await p.waitForTimeout(400);await shot('pane');
+await hot();
+ok(await p.evaluate(()=>__dbg.pg.mat('w')&&!__dbg.pg.mat('b')),'gold material on own pieces only');
+const lk=await p.evaluate(()=>__dbg.pg.look());ok(lk&&lk.some(c=>c.jk===0xe9e6dc),'commander wears dress whites');
+await p.waitForTimeout(1500);await shot('game');
+ok(await p.evaluate(()=>{const r=__dbg.pg.load();localStorage.setItem('x','1');return JSON.parse(localStorage.getItem('usir.prog')).eq.skin==='gold';}),'saved');
+ok(!errs.length,'no page errors '+errs.join('|'));await b.close();

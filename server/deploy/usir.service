@@ -1,0 +1,13 @@
+[Unit]
+Description=US vs IRAN Chess server
+After=network.target
+[Service]
+WorkingDirectory=/opt/usir-server
+ExecStart=/usr/bin/node server.mjs --host 127.0.0.1 --port 8787 --data /var/lib/usir
+Restart=always
+User=usir
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/usir
+[Install]
+WantedBy=multi-user.target

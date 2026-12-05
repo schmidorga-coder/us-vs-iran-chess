@@ -1,0 +1,35 @@
+import {chromium} from 'playwright';
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const ctx=await b.newContext({viewport:{width:1280,height:720}});const p=await ctx.newPage();p.setDefaultTimeout(120000);
+const errs=[];p.on('console',m=>{if(['error','warning'].includes(m.type()))errs.push(m.type()+': '+m.text())});p.on('pageerror',e=>errs.push('pageerror: '+e.message));
+const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};const sleep=ms=>p.waitForTimeout(ms);
+const url='file://'+process.cwd()+'/game.html#menu';
+await p.goto(url);await p.waitForFunction(()=>window.__ready,null,{timeout:180000});await sleep(1500);
+ok(await p.isVisible('#menu #mmain'),'main menu shown on boot');ok(!(await (await p.evaluate(i=>window.__m4r&&__m4r(i),'mcont'),p).isVisible('#mcont')),'no CONTINUE without a save');
+await p.screenshot({path:'m1-01-menu.png'});
+await (await p.evaluate(i=>window.__m4r&&__m4r(i),'mbset'),p).click('#mbset');await sleep(300);ok(await p.isVisible('#setlist'),'settings pane');
+for(const [k,v] of [['shadows',false],['fov',46],['vol',.5],['lvl',3],['res',.8],['music',.35]]){const sel=`#setlist [data-set="${k}"][data-val='${JSON.stringify(v)}']`;const t=await p.evaluate(s=>document.querySelector(s).closest('[data-tabp]').dataset.tabp,sel);await p.click(`#settabs [data-tab="${t}"]`);await p.click(sel);}
+await sleep(300);await p.screenshot({path:'m1-02-settings.png'});
+let g=await p.evaluate(()=>__dbg.gfx());ok(g.shadows===false&&g.fov===46,'graphics applied live '+JSON.stringify(g));
+ok(Math.abs(g.vol-.31)<.01&&Math.abs(g.mus-.1925)<.001,'audio buses follow settings');
+await p.click('#mset .mback');await (await p.evaluate(i=>window.__m4r&&__m4r(i),'mplay'),p).click('#mplay');await sleep(500);ok(await p.isVisible('#start'),'NEW GAME opens setup');
+ok(await p.evaluate(()=>document.querySelector('[data-lvl="3"]').classList.contains('on')),'difficulty from settings reflected on setup');
+await p.click('#begin');await sleep(1500);
+const cl=async sq=>{const c=await p.evaluate(s=>__dbg.scr(s),sq);await p.mouse.click(c.x,c.y);await sleep(150);};
+await p.evaluate(()=>__dbg.setOpt('lvl',0));
+await cl('e2');await cl('e4');await p.waitForFunction(()=>__dbg.state().hist.length>=2&&!__dbg.state().busy,null,{timeout:180000,polling:200});
+const h1=(await p.evaluate(()=>__dbg.state())).hist.join(' ');
+await p.click('#bmenu');await sleep(300);ok(await p.isVisible('#menu'),'HUD MENU opens main menu');ok((await p.textContent('#mcont span'))==='RETURN TO GAME','in-game continue label');
+await (await p.evaluate(i=>window.__m4r&&__m4r(i),'mbload'),p).click('#mbload');await sleep(200);await p.click('[data-slot="1"] [data-act="save"]');await sleep(200);
+const si=await p.evaluate(()=>__dbg.slot(1));ok(si&&si.mode==='duel'&&/2 moves/.test(si.meta.label),'slot 2 saved: '+si?.meta?.label);
+await p.screenshot({path:'m1-03-slots.png'});
+let esc=0;while(esc<4&&await p.evaluate(()=>document.querySelector('#menu').classList.contains('live'))){await p.keyboard.press('Escape');await sleep(250);esc++;}console.log('escape presses',esc);ok(!(await p.isVisible('#menu')),'Esc returns to game');
+// persistence across reload
+await p.reload();await p.waitForFunction(()=>window.__ready,null,{timeout:180000});await sleep(1200);
+const s=await p.evaluate(()=>__dbg.set());ok(s.shadows===false&&s.fov===46&&s.vol===.5&&s.res===.8,'settings persisted across reload');
+ok(await (await p.evaluate(i=>window.__m4r&&__m4r(i),'mcont'),p).isVisible('#mcont'),'CONTINUE offered after reload (autosave)');
+await (await p.evaluate(i=>window.__m4r&&__m4r(i),'mbload'),p).click('#mbload');await sleep(200);await p.click('[data-slot="1"] [data-act="load"]');await sleep(2000);
+const st=await p.evaluate(()=>__dbg.state());ok(st.started!==false&&st.hist.join(' ')===h1,'slot load restores position: '+st.hist.join(' '));
+ok(!(await p.isVisible('#menu'))&&!(await p.evaluate(()=>document.querySelector('#start').classList.contains('live'))),'menu and setup closed after load');
+await p.evaluate(()=>{__dbg.menu();});await (await p.evaluate(i=>window.__m4r&&__m4r(i),'mbload'),p).click('#mbload');await p.click('[data-slot="1"] [data-act="delete"]');await p.click('#mconfyes');ok(!(await p.evaluate(()=>__dbg.slot(1))),'slot delete');
+ok(errs.length===0,'console clean '+JSON.stringify(errs));await b.close();

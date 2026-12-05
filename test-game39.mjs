@@ -1,0 +1,26 @@
+// M31 Four new nations: France, Turkey, India, Saudi Arabia in pickers, kits/flags, commanders, voices, World War, Campaign Chapter III.
+import {chromium} from 'playwright';
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required']});
+const p=await (await b.newContext({viewport:{width:1280,height:720}})).newPage();p.setDefaultTimeout(120000);
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
+const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
+const E=(f,a)=>p.evaluate(f,a);const sleep=ms=>p.waitForTimeout(ms);
+await p.goto('file://'+process.cwd()+'/'+(process.env.GAME||'game.html')+'');await p.waitForFunction(()=>window.__ready,null,{timeout:180000});await sleep(1500);
+let vis=true;for(const v of ['fr','tr','in','sa'])vis=vis&&await p.locator(`[data-g="dy"][data-v="${v}"]`).isVisible()&&await p.locator(`[data-g="t3"][data-v="${v}"]`).count()===1;
+ok(vis,'France, Turkey, India and Saudi Arabia in the duel and 2v2 pickers');
+await p.click('[data-g="dy"][data-v="fr"]');await p.click('[data-g="de"][data-v="in"]');await sleep(500);
+const ttl=await p.textContent('#ttl'),cmd=await p.textContent('#cmdp');
+ok(/FRANCE vs INDIA/.test(ttl),'title: '+ttl);ok(/Moreau/.test(cmd)&&/Gen\. Rao/.test(cmd),'commander portraits: Moreau & Rao');
+await p.click('[data-g="dc"][data-v="w"]');await p.click('[data-lvl="0"]');await p.click('#begin');await sleep(2500);
+ok(JSON.stringify((await E(()=>__dbg.state())).fac)==='{"w":"fr","b":"in"}','game starts France (white) vs India');
+await E(()=>__dbg.cam([0,4.2,6.4],[0,.6,0]));await sleep(1200);await p.screenshot({path:'/workspace/m31-nations.jpg',quality:88});
+const vt=await E(()=>__dbg.voiceTest());ok(vt.length===11&&vt.every(r=>r.ok),'voices play for all 11 nations '+JSON.stringify(vt.map(r=>r.f+':'+r.n+':'+r.ok)));
+await p.click('#bnew');await sleep(400);await p.click('[data-g="mode"][data-v="team"]');
+for(const [g,v] of [['t0','tr'],['t1','sa'],['t2','fr'],['t3','in']])await p.click(`[data-g="${g}"][data-v="${v}"]`);await p.click('#begin');await sleep(3000);
+ok((await E(()=>__dbg.state())).mode==='team','2v2 Turkey+France vs Saudi Arabia+India starts');
+await E(()=>__dbg.menu());await sleep(600);await (await p.evaluate(i=>window.__m4r&&__m4r(i),'mcamp'),p).click('#mcamp');await sleep(500);if(await p.locator('#mconf.on').count())await p.click('#mconfyes');await sleep(1000);
+const camp=await E(()=>document.getElementById('mcampp2').innerText);ok(/belle/i.test(camp)&&/monsoon/i.test(camp),'Chapter III operations listed');
+const W=await E(()=>{const w=__dbg.world();return {n:document.querySelectorAll('#gwnats [data-n],#gwnats button').length}}).catch(()=>({n:-1}));
+await E(()=>__dbg.menu());await sleep(400);await (await p.evaluate(i=>window.__m4r&&__m4r(i),'mworld'),p).click('#mworld');await sleep(1500);
+const nats=await E(()=>document.querySelector('#gwnats').textContent);ok(/France/.test(nats)&&/Saudi Arabia/.test(nats)&&/India/.test(nats)&&/Turkey/.test(nats),'World War nation picker lists the new nations '+nats.slice(0,200));
+ok(errs.length===0,'no page errors '+errs.join(' | '));await b.close();

@@ -1,0 +1,11 @@
+{
+  "name": "us-iran-chess-server",
+  "version": "10.40.0",
+  "private": true,
+  "type": "module",
+  "description": "Matchmaking, relay, ratings and spectator server for US vs IRAN Chess",
+  "main": "server.mjs",
+  "engines": { "node": ">=18" },
+  "scripts": { "start": "node server.mjs", "check": "node check.mjs" },
+  "dependencies": { "chess.js": "^1.4.0" }
+}

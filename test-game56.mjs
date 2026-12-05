@@ -1,0 +1,26 @@
+// 1.7 Command Center: main-menu commander card + dispatch, updates filters/layout (m52)
+import {chromium} from 'playwright';
+let P=0,F=0;const ok=(c,m)=>{c?P++:F++;console.log((c?'PASS ':'FAIL ')+m);};
+const b=await chromium.launch({args:['--use-angle=swiftshader']});const p=await b.newPage({viewport:{width:1600,height:900}});
+const errs=[];p.on('pageerror',e=>errs.push(e.message));const s=ms=>p.waitForTimeout(ms);const E=(f,a)=>p.evaluate(f,a);
+await p.goto('file://'+process.cwd()+'/'+(process.env.GAME||'game.html')+'#menu');await p.waitForFunction(()=>window.__ready,null,{timeout:180000});await p.mouse.click(5,5);await s(1500);
+const d=await E(()=>__dbg.deck());ok(d&&d.lvl==='1'&&d.items>=1&&d.news.length>2,'menu deck shows level and latest dispatch '+JSON.stringify(d));
+const v=await E(()=>{const r=document.getElementById('mdeck').getBoundingClientRect(),i=document.getElementById('minfo').getBoundingClientRect();return {deck:r.bottom,info:i.top,right:r.right,w:innerWidth};});
+ok(v.deck<v.info&&v.right<=v.w,'deck does not overlap the info card '+JSON.stringify(v));
+await p.screenshot({path:'/workspace/shots17/v17-menu.png'});
+const mm=await E(()=>{const n=document.getElementById('mmain'),bar=document.querySelector('.mbar').getBoundingClientRect().top,vis=[...n.querySelectorAll('.mi')].filter(b=>b.style.display!=='none'&&b.offsetParent);const last=vis[vis.length-1].getBoundingClientRect();return {fits:n.scrollHeight<=n.clientHeight+2,lastB:last.bottom,bar,nums:vis.map(b=>b.querySelector('em').textContent).join(',')};});
+ok(mm.fits&&mm.lastB<=mm.bar,'every main-menu entry is visible above the footer '+JSON.stringify(mm));
+ok(mm.nums.split(',').every((x,i)=>+x===i+1),'menu numbers are unique '+mm.nums);
+await p.click('#mdnews');await s(1200);ok(await E(()=>document.getElementById('mupd').classList.contains('on')),'dispatch card opens Updates');
+const L=await E(()=>{const I=document.getElementById('updidx').getBoundingClientRect(),U=document.getElementById('updlist').getBoundingClientRect(),c=document.querySelectorAll('#updcheck').length;return {ix:I.left,lx:U.left,ly:U.top,iy:I.top,c,first:document.querySelector('#updidx .ux.cur')?.textContent};});
+ok(L.ix<L.lx&&Math.abs(L.ly-L.iy)<40,'index column sits left of the notes '+JSON.stringify(L));ok(L.c===1&&/^v/.test(L.first),'one check button, first version selected');
+await p.screenshot({path:'/workspace/shots17/v17-updates.png'});
+await p.click('.uf[data-f="fixed"]');await s(600);
+const f=await E(()=>({vis:[...document.querySelectorAll('#updlist .ug')].filter(g=>g.style.display!=='none').every(g=>g.classList.contains('fixed')),hidden:[...document.querySelectorAll('#updlist .upe')].filter(a=>a.style.display==='none').length}));
+ok(f.vis&&f.hidden>0,'Fixed filter shows only fixes '+JSON.stringify(f));await p.screenshot({path:'/workspace/shots17/v17-updates-fixed.png'});
+await p.click('.uf[data-f="all"]');await s(300);ok(await E(()=>[...document.querySelectorAll('#updlist .upe')].every(a=>a.style.display!=='none')),'All filter restores every version');
+await p.keyboard.press('Escape');await s(800);await (await p.evaluate(i=>window.__m4r&&__m4r(i),'mbupd'),p).click('#mbupd');await s(800);ok(await E(()=>document.querySelectorAll('#updcheck').length===1&&document.querySelectorAll('.updflt').length===1),'reopening Updates does not duplicate controls');
+await p.keyboard.press('Escape');await s(600);
+await E(()=>{const k='usir.prog',o=JSON.parse(localStorage.getItem(k)||'{}');o.xp=900;o.games=5;o.wins=3;localStorage.setItem(k,JSON.stringify(o));});await E(()=>__dbg.menuDeck&&__dbg.menuDeck());
+ok(await E(()=>__dbg.deck().lvl!=='1'),'commander card follows saved XP');
+ok(errs.length===0,'no page errors '+errs.join('|'));console.log(`${P}/${P+F}`);await b.close();process.exit(F?1:0);

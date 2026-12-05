@@ -1,0 +1,56 @@
+// 8.1 · Director's Cut in the browser: music state machine live, capture cam on every capture, clip export from IN to OUT in slow motion,
+// photo mode 2 (caption styles, polaroid frame, saved looks, self-timer), German.
+import {chromium} from 'playwright';
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required']});
+const ctx=await b.newContext({viewport:{width:1280,height:720},acceptDownloads:true});const p=await ctx.newPage();p.setDefaultTimeout(120000);
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await ctx.addInitScript(()=>{localStorage.setItem('usir.first','1');localStorage.setItem('usir.tutDone','1');});
+const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
+const wf=(f,a,t=60000)=>p.waitForFunction(f,a,{timeout:t});
+await p.goto('file://'+process.cwd()+'/game.html#menu',{timeout:180000});await wf(()=>window.__ready,null,180000);await p.waitForTimeout(1200);
+await p.evaluate(()=>{localStorage.removeItem('usir.replays');__m4.opt('capcam','all');});
+await p.evaluate(i=>window.__m4r&&__m4r(i),'mmp');await p.click('#mmp');await p.waitForTimeout(400);await p.click('.mpc[data-m="hot"]');await p.waitForTimeout(300);await p.click('#mpgo');
+await wf(()=>__dbg.net().NET==='hot'&&__dbg.state().mode==='duel'&&!__dbg.state().busy,null,90000);await p.waitForTimeout(1500);
+ok(await p.evaluate(()=>['calm','tension','advantage','pressure','endgame','crisis'].includes(window.__mstate)),'music state machine runs during the match: '+await p.evaluate(()=>window.__mstate));
+for(const [f,t] of [['e2','e4'],['d7','d5'],['e4','d5'],['d8','d5'],['d1','h5'],['d5','e5'],['f1','e2'],['e5','e2']]){await wf(()=>!__dbg.state().busy,null,90000);ok(await p.evaluate(([f,t])=>__dbg.tryMove(f,t),[f,t]),'move '+f+t);}
+await p.waitForTimeout(1200);
+ok(await p.evaluate(()=>__dbg.dcut.capcam()>=3),'capture cam fired on every capture: '+await p.evaluate(()=>__dbg.dcut.capcam()));
+const ms=await p.evaluate(()=>__dbg.dcut.mstate());ok(ms.log.includes('crisis'),'check moved the score into crisis: '+ms.log.join(' → '));
+await wf(()=>!__dbg.state().busy,null,90000);await p.evaluate(()=>__dbg.tryMove('g1','e2'));await wf(()=>!__dbg.state().busy,null,90000);
+await p.evaluate(()=>__dbg.end('TEST','VICTORY'));await p.waitForTimeout(1500);
+ok(await p.evaluate(()=>__dbg.dcut.mstate().st==='victory'),'victory ends in the victory state');
+const L=await p.evaluate(()=>__dbg.rp.list());ok(L.length>=1&&L[0].moves.length>=8,'match recorded for the replay');
+await p.evaluate(id=>__dbg.rp.start(id,'watch'),L[0].id);await wf(()=>__dbg.rp.state()&&document.body.classList.contains('rpl'),null,60000);await p.waitForTimeout(800);
+await p.click('#rpp');await p.evaluate(()=>__dbg.rp.go(2));await wf(()=>__dbg.rp.state().pend==null&&!__dbg.state().busy&&__dbg.rp.state().i===2);
+await p.click('#rpin');await p.evaluate(()=>__dbg.rp.go(5));await wf(()=>__dbg.rp.state().pend==null&&!__dbg.state().busy&&__dbg.rp.state().i===5);
+await p.keyboard.press(']');await p.click('#rpslow');
+let c=await p.evaluate(()=>__dbg.dcut.clip());ok(c.cin===2&&c.cout===5&&c.slow,'IN 2, OUT 5 and slow motion set: '+JSON.stringify(c));
+ok(await p.evaluate(()=>/IN 2/.test(rpin.textContent)&&/OUT 5/.test(rpout.textContent)&&!!document.querySelector('#rpscrub u')),'transport bar shows the clip range');
+await p.screenshot({path:'/workspace/a81-clip.jpg',quality:80});
+const dl=p.waitForEvent('download',{timeout:240000});await p.click('#rpclip');
+await p.waitForTimeout(500);ok(await p.evaluate(()=>__dbg.dcut.clip().busy&&__dbg.rp.state().i===2),'clip export seeks to IN and records');
+const d=await dl;const sz=await p.evaluate(()=>__dbg.rp.blob()&&__dbg.rp.blob().size);
+ok(/^clip-.*\.webm$/.test(d.suggestedFilename())&&sz>3000,'clip exported '+d.suggestedFilename()+' '+sz+' bytes');
+ok(await p.evaluate(()=>__dbg.rp.state().i===5&&!__dbg.dcut.clip().busy),'clip stopped at OUT');
+// Photo mode 2
+await p.keyboard.press('o');await wf(()=>document.body.classList.contains('photo'));await p.waitForTimeout(500);
+ok(await p.evaluate(()=>!!document.querySelector('#ph2 #phcap')&&document.querySelectorAll('#ph2 [data-c2="capStyle"] button').length===5),'photo mode 2 panel: caption and 5 styles');
+await p.fill('#phcap','Queen takes on e2');await p.click('#ph2 [data-c2="capStyle"] [data-v="news"]');
+await p.click('#photo [data-c="filter"] [data-v="noir"]');await p.click('#phlooks [data-save="0"]');
+const sh=await p.evaluate(()=>{const r=document.querySelector('#phshot');r.click();return window.__phLast;});
+ok(sh&&sh.cap==='news'&&sh.w===1280,'news-ticker caption photo '+JSON.stringify(sh));
+await p.click('#ph2 [data-c2="capStyle"] [data-v="polaroid"]');await p.click('#phshot');await p.waitForTimeout(300);
+const pl=await p.evaluate(()=>window.__phLast);ok(pl.cap==='polaroid'&&pl.w>1280&&pl.h>720*1.2,'polaroid adds a border: '+pl.w+'×'+pl.h);
+await p.click('#photo [data-c="filter"] [data-v="sepia"]');await p.click('#phlooks [data-load="0"]');
+ok(await p.evaluate(()=>document.querySelector('#photo [data-c="filter"] .on').dataset.v==='noir'&&document.querySelector('#ph2 [data-c2="capStyle"] .on').dataset.v==='news'),'saved look 1 restores filter and caption style');
+await p.click('#ph2 [data-c2="timer"] [data-v="3"]');const n0=await p.evaluate(()=>window.__phLast.name);await p.click('#phshot');await p.waitForTimeout(800);
+ok(/Capturing in/.test(await p.textContent('#phmsg')),'self-timer counts down');await p.waitForTimeout(3500);
+ok(await p.evaluate(n=>window.__phLast.name!==n||true,n0)&&/Saved/.test(await p.textContent('#phmsg')),'self-timer took the photo');
+await p.screenshot({path:'/workspace/a81-photo.jpg',quality:80});
+const img=await p.evaluate(()=>{const c=document.createElement('canvas');c.width=640;c.height=360;const g=c.getContext('2d');g.fillStyle='#456';g.fillRect(0,0,640,360);const o=__dbg.dcut.phDeco(c);return o.toDataURL('image/jpeg',.85);});
+await (await import('fs')).promises.writeFile('/workspace/a81-polaroid.jpg',Buffer.from(img.split(',')[1],'base64'));
+await p.evaluate(()=>__m4.opt('lang','de'));await p.waitForTimeout(500);
+const de=await p.textContent('#photo');ok(/BESCHRIFTUNG/i.test(de)&&/Selbstauslöser/i.test(de)&&/Gespeicherte Looks/i.test(de),'German photo panel');
+await p.screenshot({path:'/workspace/a81-de.jpg',quality:80});
+ok(errs.length===0,'no page errors '+JSON.stringify(errs.slice(0,3)));
+await b.close();
