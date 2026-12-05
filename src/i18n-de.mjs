@@ -2765,7 +2765,7 @@ export default {
 "Voxel chess":"Voxel-Schach",
 "four powers, one board":"vier Mächte, ein Brett",
 "Game design, code, art and audio":"Spieldesign, Code, Grafik und Audio",
-"Shucki Schmkd with Grok Bot":"Shucki Schmkd mit Grok Bot",
+"Stefan Andres with Grok Bot":"Stefan Andres mit Grok Bot",
 "Chess engine":"Schach-Engine",
 "the Stockfish developers":"die Stockfish-Entwickler",
 "Four-player engine":"Vier-Spieler-Engine",
@@ -3936,5 +3936,8 @@ export default {
 "A checkmate reached after a battle or repel is now scored as a win instead of a draw, and threefold repetition and the fifty-move rule are named correctly instead of \"insufficient material\".":"Ein Schachmatt nach einer Schlacht oder Abwehr zählt jetzt als Sieg statt als Remis, und dreifache Wiederholung sowie die 50-Züge-Regel werden korrekt benannt statt als „ungenügendes Material“.",
 "Removed a Canvas2D performance warning from the console.":"Eine Canvas2D-Leistungswarnung in der Konsole wurde entfernt.",
 "The HQ station prompt now switches language immediately when you change it.":"Der Stationshinweis im HQ wechselt die Sprache jetzt sofort mit.",
-"Every capture now leaves a dent in the board square, instead of sometimes leaving no mark.":"Jedes Schlagen hinterlässt jetzt eine Delle im Brettfeld, statt manchmal gar keine Spur."
+"Every capture now leaves a dent in the board square, instead of sometimes leaving no mark.":"Jedes Schlagen hinterlässt jetzt eine Delle im Brettfeld, statt manchmal gar keine Spur.",
+"Author and Licences":"Autor und Lizenzen",
+"The credits now name Stefan Andres as the author, together with Grok Bot, in place of the previous working name.":"Die Credits nennen jetzt Stefan Andres als Autor, zusammen mit Grok Bot, anstelle des bisherigen Arbeitsnamens.",
+"The third-party licences screen now lists three.js r187, which the game already ships, instead of the outdated r186 label, and credits chess.js under the BSD-2-Clause licence.":"Der Bildschirm für Drittanbieterlizenzen führt jetzt three.js r187, das das Spiel bereits mitbringt, statt der veralteten Bezeichnung r186, und nennt chess.js unter der BSD-2-Clause-Lizenz."
 };

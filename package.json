@@ -1,6 +1,6 @@
 {
   "name": "us-vs-iran-chess",
-  "version": "10.40.0",
+  "version": "10.40.1",
   "description": "US vs IRAN: Voxel Chess. A 3D chess game for the browser (three.js r187), shipped as one offline HTML file.",
   "main": "build-game.mjs",
   "scripts": {
