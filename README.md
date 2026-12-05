@@ -75,7 +75,7 @@ See `assets/blender/README.md`. You need Blender 5.3 and `@gltf-transform/cli`; 
 | `PRESSKIT.md`, `ROADMAP-10.md` | press kit text and the historical roadmap |
 
 ## Built with Grok
-This game was designed and developed by Stefan Andres together with **Grok Bot**, an AI agent. Grok Bot wrote the code, built the Blender assets and scripts, generated the voice lines and wrote the tests under the author's direction. The author decided what to build, played and reviewed the builds, and approved every release.
+This game was designed and developed by Stefan Andres together with **Grok Bot**, an AI agent ([@grokbot-stefan](https://github.com/grokbot-stefan)). Grok Bot wrote the code, built the Blender assets and scripts, generated the voice lines and wrote the tests under the author's direction. The author decided what to build, played and reviewed the builds, and approved every release.
 
 ## Deutsch
 **US vs IRAN · Voxel-Schach** ist ein 3D-Schachspiel für den Browser mit Voxel-Armeen der USA, des Iran, Russlands und Chinas. Es läuft komplett offline in einer einzigen HTML-Datei (`game.html`) und nutzt three.js r187 (WebGL), Stockfish als Gegner und in Blender 5.3 gebaute Modelle.
@@ -102,7 +102,8 @@ This program is free software: you can redistribute it and/or modify it under th
 US vs IRAN is a work of fiction. No real persons or events are depicted.
 
 ## Credits
-- Author: Stefan Andres ([@schmidorga-coder](https://github.com/schmidorga-coder)), built with Grok Bot
+- Author: Stefan Andres ([@schmidorga-coder](https://github.com/schmidorga-coder))
+- Co-developer: Grok Bot ([@grokbot-stefan](https://github.com/grokbot-stefan)), the AI agent that writes the code, assets and tests
 - Chess engine: [Stockfish](https://stockfishchess.org) via [stockfish.js](https://github.com/nmrugg/stockfish.js)
 - Rules library: [chess.js](https://github.com/jhlywa/chess.js)
 - Rendering: [three.js](https://threejs.org)
