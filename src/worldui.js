@@ -167,6 +167,10 @@ function labels(){if(!G||!w)return;const box=$('gwlabels');if(!box.children.leng
 // 10.40: from the menu the nation picker paints first and the globe (its own WebGL context) is built right after,
 // instead of the click blocking until the globe's shaders compile.
 window.__gwGlobe=()=>G&&{paused:G.paused};
+// 10.45 · start baking the globe textures on the worker as soon as the player shows interest in World War (hovering or focusing
+// its menu entry or the Campaigns category), so the globe is usually ready by the time it opens
+{let warm=false;const want=e=>{if(warm)return;const t=e.target;if(t&&t.closest&&t.closest('#mworld,.m4cat[data-c="1"],[data-x="mworld"]')){warm=true;prepGlobe();window.__gwWarm=performance.now();}};
+ document.addEventListener('pointerover',want,true);document.addEventListener('focusin',want,true);}
 const mkG=()=>{if(!$('world')?.classList.contains('on'))return;if(!G){G=makeGlobe($('gwglobe'),{onPick:pick});G.onFrame=labels;}else G.resume();};
 function open(lazy){mount();document.body.classList.add('inworld');$('world').classList.add('on');window.__skipR=true;
  if(!G){prepGlobe();if(lazy)setTimeout(mkG,50);else mkG();}else G.resume();}

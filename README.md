@@ -27,7 +27,7 @@ You play real chess against Stockfish, or as a team in a four-player match, or p
 - **English and German** throughout.
 
 ## Play
-- **Windows installer:** download `US-Iran-Chess-Setup-10.44.0.exe` from [Releases](../../releases). The installer is not code-signed, so Windows SmartScreen may warn you.
+- **Windows installer:** download `US-Iran-Chess-Setup-10.45.0.exe` from [Releases](../../releases). The installer is not code-signed, so Windows SmartScreen may warn you.
 - **Any OS:** download `game.html` from Releases (or from this repository) and open it in a current Chrome, Edge or Firefox with WebGL enabled. Nothing is installed.
 
 ## Build from source
@@ -80,7 +80,7 @@ This game was designed and developed by Stefan Andres together with **Grok Bot**
 ## Deutsch
 **US vs IRAN · Voxel-Schach** ist ein 3D-Schachspiel für den Browser mit Voxel-Armeen der USA, des Iran, Russlands und Chinas. Es läuft komplett offline in einer einzigen HTML-Datei (`game.html`) und nutzt three.js r187 (WebGL), Stockfish als Gegner und in Blender 5.3 gebaute Modelle.
 
-- **Spielen:** Unter [Releases](../../releases) den Windows-Installer `US-Iran-Chess-Setup-10.44.0.exe` herunterladen, oder `game.html` in Chrome, Edge oder Firefox öffnen.
+- **Spielen:** Unter [Releases](../../releases) den Windows-Installer `US-Iran-Chess-Setup-10.45.0.exe` herunterladen, oder `game.html` in Chrome, Edge oder Firefox öffnen.
 - **Modi:** 1v1 gegen Stockfish, 2v2 „Four Fronts“ mit Russland und China als KI, Weltkrieg-Kampagne, Story, Akademie, Rätsel und mehr. Online per WebRTC direkt zwischen zwei Browsern, optional mit eigenem Server.
 - **Selbst bauen:** `npm ci` und danach `npm run build` erzeugt `game.html`.
 - **Sprache:** Das Spiel gibt es auf Englisch und Deutsch.

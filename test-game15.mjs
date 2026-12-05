@@ -5,6 +5,7 @@ const p=await (await b.newContext({viewport:{width:1280,height:720}})).newPage()
 const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text());});
 const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
 const shot=n=>p.screenshot({path:'shots/m9-'+n+'.png',timeout:120000}).catch(e=>console.log('shot skipped',n,e.message));
+await p.addInitScript(()=>{window.__noAutoRes=1;});// the slow software renderer would trip the low-FPS shadow fallback and mask the preset values
 await p.goto('file://'+process.cwd()+'/game.html',{timeout:180000});await p.waitForFunction(()=>window.__ready,null,{timeout:180000});await p.waitForTimeout(1500);
 const fx=()=>p.evaluate(()=>__dbg.fx());const so=(k,v)=>p.evaluate(([k,v])=>__dbg.setOpt(k,v),[k,v]);
 let f=await fx();ok(f.preset==='low'&&!f.ao,'first launch on a software renderer auto-picks Low ('+f.gpu[1].slice(0,40)+')');
