@@ -37,7 +37,7 @@ let st=await E(()=>__dbg.an.state());ok(st.lines.length===3&&st.depth>=8,'engine
 ok(await E(()=>document.querySelectorAll('#anlines [data-pv]').length)===3,'three engine lines drawn');ok(await E(()=>document.querySelectorAll('#anarr line').length)===2,'best-move arrows drawn for the top two lines');
 const ev=await E(()=>document.querySelector('#anhead .ev').textContent);ok(/^[+−]?\d\.\d\d$/.test(ev),'header shows the evaluation '+ev);
 // click-click e2-e4, then drag e7-e5
-const box=async q=>{const r=await (await p.$(`#anboard>i[data-sq="${q}"]`)).boundingBox();return [r.x+r.width/2,r.y+r.height/2];};
+const box=async q=>{await p.waitForFunction(()=>{const m=document.getElementById('manal');return !m||!m.getAnimations({subtree:true}).some(a=>a.playState==='running'&&a.effect&&a.effect.getTiming().iterations!==Infinity);},null,{timeout:60000}).catch(()=>{});const r=await (await p.$(`#anboard>i[data-sq="${q}"]`)).boundingBox();return [r.x+r.width/2,r.y+r.height/2];};
 let [x,y]=await box('e2');await p.mouse.click(x,y);await s(300);ok(await E(()=>document.querySelectorAll('#anboard>i.dot').length)===2,'selecting e2 shows two target dots');
 [x,y]=await box('e4');await p.mouse.click(x,y);await s(400);ok((await E(()=>__dbg.an.state().moves)).join()==='e2e4','click-click plays e4');
 [x,y]=await box('e7');const [x2,y2]=await box('e5');await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move((x+x2)/2,(y+y2)/2,{steps:4});await p.mouse.move(x2,y2,{steps:4});await p.mouse.up();await s(400);

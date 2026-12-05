@@ -1,7 +1,7 @@
 // 1.7 Command Center: main-menu commander card + dispatch, updates filters/layout (m52)
 import {chromium} from 'playwright';
 let P=0,F=0;const ok=(c,m)=>{c?P++:F++;console.log((c?'PASS ':'FAIL ')+m);};
-const b=await chromium.launch({args:['--use-angle=swiftshader']});const p=await b.newPage({viewport:{width:1600,height:900}});
+const b=await chromium.launch({args:['--use-angle=swiftshader']});const p=await b.newPage({viewport:{width:1600,height:900}});await p.addInitScript(()=>{addEventListener('DOMContentLoaded',()=>{localStorage.setItem('usir.first','1');localStorage.setItem('usir.tutDone','1');});});
 const errs=[];p.on('pageerror',e=>errs.push(e.message));const s=ms=>p.waitForTimeout(ms);const E=(f,a)=>p.evaluate(f,a);
 await p.goto('file://'+process.cwd()+'/'+(process.env.GAME||'game.html')+'#menu');await p.waitForFunction(()=>window.__ready,null,{timeout:180000});await p.mouse.click(5,5);await s(1500);
 const d=await E(()=>__dbg.deck());ok(d&&d.lvl==='1'&&d.items>=1&&d.news.length>2,'menu deck shows level and latest dispatch '+JSON.stringify(d));
@@ -19,7 +19,7 @@ await p.click('.uf[data-f="fixed"]');await s(600);
 const f=await E(()=>({vis:[...document.querySelectorAll('#updlist .ug')].filter(g=>g.style.display!=='none').every(g=>g.classList.contains('fixed')),hidden:[...document.querySelectorAll('#updlist .upe')].filter(a=>a.style.display==='none').length}));
 ok(f.vis&&f.hidden>0,'Fixed filter shows only fixes '+JSON.stringify(f));await p.screenshot({path:'/workspace/shots17/v17-updates-fixed.png'});
 await p.click('.uf[data-f="all"]');await s(300);ok(await E(()=>[...document.querySelectorAll('#updlist .upe')].every(a=>a.style.display!=='none')),'All filter restores every version');
-await p.keyboard.press('Escape');await s(800);await p.waitForFunction(()=>{const b=document.getElementById('mbupd');if(!b||!b.offsetParent)return true;const r=b.getBoundingClientRect(),e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !e||b.contains(e)||!document.getElementById('mupd').contains(e);},null,{timeout:30000});await (await p.evaluate(i=>window.__m4r&&__m4r(i),'mbupd'),p).click('#mbupd');await s(800);ok(await E(()=>document.querySelectorAll('#updcheck').length===1&&document.querySelectorAll('.updflt').length===1),'reopening Updates does not duplicate controls');
+await p.keyboard.press('Escape');await s(800);await p.waitForFunction(()=>{const b=document.getElementById('mbupd');if(!b||!b.offsetParent)return true;const r=b.getBoundingClientRect(),e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !e||b.contains(e)||!document.getElementById('mupd').contains(e);},null,{timeout:30000});await p.mouse.move(5,5);await (await p.evaluate(i=>window.__m4r&&__m4r(i),'mbupd'),p).click('#mbupd');await s(800);ok(await E(()=>document.querySelectorAll('#updcheck').length===1&&document.querySelectorAll('.updflt').length===1),'reopening Updates does not duplicate controls');
 await p.keyboard.press('Escape');await s(600);
 await E(()=>{const k='usir.prog',o=JSON.parse(localStorage.getItem(k)||'{}');o.xp=900;o.games=5;o.wins=3;localStorage.setItem(k,JSON.stringify(o));});await E(()=>__dbg.menuDeck&&__dbg.menuDeck());
 ok(await E(()=>__dbg.deck().lvl!=='1'),'commander card follows saved XP');

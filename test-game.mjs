@@ -2,7 +2,7 @@ import {chromium} from 'playwright';
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 const p=await b.newPage({viewport:{width:1280,height:720}});p.setDefaultTimeout(120000);
 p.on('crash',()=>console.log('PAGE CRASH',new Date().toISOString()));b.on('disconnected',()=>console.log('BROWSER DISCONNECTED',new Date().toISOString()));p.on('close',()=>console.log('PAGE CLOSE',new Date().toISOString()));const errs=[];p.on('console',m=>{if(['error','warning'].includes(m.type()))errs.push(m.type()+': '+m.text())});p.on('pageerror',e=>errs.push('pageerror: '+e.message));
-await p.addInitScript(()=>{localStorage.setItem('usir.first','1');localStorage.setItem('usir.tutDone','1');});
+await p.addInitScript(()=>{addEventListener('DOMContentLoaded',()=>{localStorage.setItem('usir.first','1');localStorage.setItem('usir.tutDone','1');});});
 await p.goto('file://'+process.cwd()+'/game.html');await p.waitForFunction(()=>window.__ready,null,{timeout:60000});
 const S=()=>p.evaluate(()=>__dbg.state());const shot=n=>p.screenshot({path:`game-${n}.png`,timeout:120000});const sleep=ms=>p.waitForTimeout(ms);
 const click=async sq=>{const c=await p.evaluate(s=>__dbg.scr(s),sq);await p.mouse.click(c.x,c.y);await sleep(150);};

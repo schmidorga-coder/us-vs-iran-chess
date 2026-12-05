@@ -3,7 +3,7 @@ import {chromium} from 'playwright';
 const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
 const SH=process.env.SHOTS;const shot=async(P,n)=>{if(SH)await P.screenshot({path:`${SH}/${n}.png`});};
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
-const mk=async(o={})=>{const ctx=await b.newContext({viewport:{width:1280,height:720},...o});await ctx.addInitScript(()=>{localStorage.setItem('usir.first','1');localStorage.setItem('usir.tutDone','1');});const P=await ctx.newPage();P.setDefaultTimeout(120000);await P.goto('file://'+process.cwd()+'/game.html#menu',{timeout:180000});await P.waitForFunction(()=>window.__ready,null,{timeout:180000});await P.waitForTimeout(1500);return P;};
+const mk=async(o={})=>{const ctx=await b.newContext({viewport:{width:1280,height:720},...o});await ctx.addInitScript(()=>{addEventListener('DOMContentLoaded',()=>{localStorage.setItem('usir.first','1');localStorage.setItem('usir.tutDone','1');});});const P=await ctx.newPage();P.setDefaultTimeout(120000);await P.goto('file://'+process.cwd()+'/game.html#menu',{timeout:180000});await P.waitForFunction(()=>window.__ready,null,{timeout:180000});await P.waitForTimeout(1500);return P;};
 const P=await mk();const s=ms=>P.waitForTimeout(ms),E=f=>P.evaluate(f),wf=(f,t=240000)=>P.waitForFunction(f,null,{timeout:t,polling:200});
 const skip=()=>E(()=>{const b=[...document.querySelectorAll('button')].find(b=>/SKIP SCENE/i.test(b.textContent)&&b.offsetParent);b&&b.click();return !!b;});
 await E(()=>__dbg.menu());await s(600);await E(()=>document.getElementById('mcamp').click());await s(1200);await E(()=>document.getElementById('cpgo').click());

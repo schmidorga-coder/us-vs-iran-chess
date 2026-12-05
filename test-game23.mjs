@@ -1,7 +1,7 @@
 // M16 New factions: Israel, UK & North Korea in every picker, kits/flags, commanders, voices, server, Campaign Chapter II.
 import {chromium} from 'playwright';
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required']});
-const ctx0=await b.newContext({viewport:{width:1280,height:720}});await ctx0.addInitScript(()=>{localStorage.setItem('usir.first','1');localStorage.setItem('usir.tutDone','1');});const p=await ctx0.newPage();p.setDefaultTimeout(120000);
+const ctx0=await b.newContext({viewport:{width:1280,height:720}});await ctx0.addInitScript(()=>{addEventListener('DOMContentLoaded',()=>{localStorage.setItem('usir.first','1');localStorage.setItem('usir.tutDone','1');});});const p=await ctx0.newPage();p.setDefaultTimeout(120000);
 const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
 const E=(f,a)=>p.evaluate(f,a);const sleep=ms=>p.waitForTimeout(ms);

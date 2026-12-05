@@ -3,7 +3,7 @@ const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader',
 const ctx=await b.newContext({viewport:{width:1280,height:720}});const p=await ctx.newPage();p.setDefaultTimeout(120000);const errs=[];p.on('console',m=>{if(m.type()==='error'||m.type()==='warning')errs.push(m.type()+': '+m.text())});p.on('pageerror',e=>errs.push('pageerror: '+e.message));
 const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
 // first-launch wizard (#r3o) would cover the HUD: mark it as already completed
-await p.addInitScript(()=>{localStorage.setItem('usir.first','1');localStorage.setItem('usir.tutDone','1');});
+await p.addInitScript(()=>{addEventListener('DOMContentLoaded',()=>{localStorage.setItem('usir.first','1');localStorage.setItem('usir.tutDone','1');});});
 const url='file://'+process.cwd()+'/game.html';
 await p.goto(url);await p.waitForFunction(()=>window.__ready,null,{timeout:90000});
 // 2v2 preview behind setup

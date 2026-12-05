@@ -1,7 +1,7 @@
 import {chromium} from 'playwright';
 const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});const pg=await b.newPage({viewport:{width:1280,height:720}});
 const errs=[];pg.on('pageerror',e=>errs.push(e.message));let f=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)f++;};
-await pg.addInitScript(()=>{localStorage.setItem('usir.first','1');localStorage.setItem('usir.tutDone','1');});await pg.goto('file://'+process.cwd()+'/game.html',{timeout:420000});await pg.waitForFunction(()=>window.__ready,null,{timeout:420000});
+await pg.addInitScript(()=>{addEventListener('DOMContentLoaded',()=>{localStorage.setItem('usir.first','1');localStorage.setItem('usir.tutDone','1');});});await pg.goto('file://'+process.cwd()+'/game.html',{timeout:420000});await pg.waitForFunction(()=>window.__ready,null,{timeout:420000});
 await pg.evaluate(()=>{__m4r('mplay');document.getElementById('mplay').click()});await pg.waitForTimeout(1500);await pg.evaluate(()=>document.getElementById('begin').click());await pg.waitForTimeout(3000);
 await pg.evaluate(()=>{__m4r('mstory');document.getElementById('mstory').click()});await pg.waitForTimeout(2000);
 ok(await pg.evaluate(()=>getComputedStyle(document.querySelector('#story')).backgroundImage.includes('gradient')),'story card backdrop');await pg.screenshot({path:'/workspace/a5-after43-story.jpg',type:'jpeg',quality:70});

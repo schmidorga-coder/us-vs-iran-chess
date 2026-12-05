@@ -3,7 +3,7 @@ import {chromium} from 'playwright';
 const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 const ctx=await b.newContext({viewport:{width:1280,height:720}});const errs=[];
-await ctx.addInitScript(()=>{localStorage.setItem('usir.first','1');localStorage.setItem('usir.tutDone','1');});
+await ctx.addInitScript(()=>{addEventListener('DOMContentLoaded',()=>{localStorage.setItem('usir.first','1');localStorage.setItem('usir.tutDone','1');});});
 const open=async()=>{const P=await ctx.newPage();P.setDefaultTimeout(60000);P.on('pageerror',e=>errs.push(e.message));
 await P.goto('file://'+process.cwd()+'/game.html#menu',{timeout:180000});await P.waitForFunction(()=>window.__ready,null,{timeout:180000});await P.waitForTimeout(1500);return P;};
 let P=await open();const s=ms=>P.waitForTimeout(ms),E=(f,a)=>P.evaluate(f,a);

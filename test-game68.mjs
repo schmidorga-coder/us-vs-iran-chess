@@ -30,7 +30,7 @@ await E(()=>__dbg.cls.guess('e2e4'));await wf(()=>__dbg.cls.state().ply===2&&!__
 ok(await E(()=>__dbg.an.state().moves.join(' ')==='e2e4 e7e5'),'board shows 1.e4 e5');
 await E(()=>__dbg.cls.guess('e2e4'));await s(100);ok((await E(()=>__dbg.cls.state())).ply===2,'cannot move a piece that is not there');
 // click-move on the real board: 2.Nf3
-const box=async q=>{const r=await (await p.$(`#anboard>i[data-sq="${q}"]`)).boundingBox();return [r.x+r.width/2,r.y+r.height/2];};
+const box=async q=>{await p.waitForFunction(()=>{const m=document.getElementById('manal');return !m||!m.getAnimations({subtree:true}).some(a=>a.playState==='running'&&a.effect&&a.effect.getTiming().iterations!==Infinity);},null,{timeout:60000}).catch(()=>{});const r=await (await p.$(`#anboard>i[data-sq="${q}"]`)).boundingBox();return [r.x+r.width/2,r.y+r.height/2];};
 let [x,y]=await box('g1');await p.mouse.click(x,y);await s(150);[x,y]=await box('f3');await p.mouse.click(x,y);await wf(()=>__dbg.cls.state().ply===4&&!__dbg.cls.state().busy);
 st=await E(()=>__dbg.cls.state());ok(st.pts===5&&st.first===1,'clicking 2.Nf3 on the board scores 3 on the first try');
 await p.click('#gmhint');await s(200);st=await E(()=>__dbg.cls.state());ok(st.hint&&await E(()=>!!document.querySelector('#anboard>i.gmh[data-sq="d2"]')),'HINT highlights the piece to move (d2)');

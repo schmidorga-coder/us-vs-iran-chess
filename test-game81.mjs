@@ -1,7 +1,7 @@
 import {chromium} from 'playwright';
 const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:1600,height:900}});
 const errs=[];p.on('pageerror',e=>errs.push(e.message));let ok=true;const ck=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);if(!c)ok=false;};
-await p.addInitScript(()=>{localStorage.setItem('usir.first','1');localStorage.setItem('usir.tutDone','1');});
+await p.addInitScript(()=>{addEventListener('DOMContentLoaded',()=>{localStorage.setItem('usir.first','1');localStorage.setItem('usir.tutDone','1');});});
 await p.goto('file://'+process.cwd()+'/game.html',{timeout:420000});await p.waitForFunction(()=>window.__ready,null,{timeout:420000});
 await p.evaluate(()=>document.getElementById('smenu').click());await p.waitForFunction(()=>__wr.frames>5,null,{timeout:60000}).catch(()=>{});
 let s=await p.evaluate(()=>({on:__wr.on,f:__wr.frames}));ck('war room renders in menu',s.on&&s.f>5);

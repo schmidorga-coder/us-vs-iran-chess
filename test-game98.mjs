@@ -8,7 +8,7 @@ ok(W.WN.br&&W.REGIONS.some(r=>r.home==='br'),'world map: Brazil has a home regio
 ok(Object.values(R).some(v=>v&&v.br&&v.br.greet),'radio lines for Brazil');ok(NC.FACS.br==='Gen. Cardoso','story cast has Gen. Cardoso');
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required']});
 const ctx=await b.newContext({viewport:{width:1280,height:720}});const errs=[];
-await ctx.addInitScript(()=>{localStorage.setItem('usir.first','1');localStorage.setItem('usir.tutDone','1');});
+await ctx.addInitScript(()=>{addEventListener('DOMContentLoaded',()=>{localStorage.setItem('usir.first','1');localStorage.setItem('usir.tutDone','1');});});
 const P=await ctx.newPage();P.setDefaultTimeout(120000);P.on('pageerror',e=>errs.push(e.message));P.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
 await P.goto('file://'+process.cwd()+'/game.html#menu',{timeout:180000});await P.waitForFunction(()=>window.__ready,null,{timeout:180000});await P.waitForTimeout(1500);
 const s=ms=>P.waitForTimeout(ms),E=f=>P.evaluate(f);

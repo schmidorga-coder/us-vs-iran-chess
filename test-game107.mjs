@@ -2,7 +2,7 @@
 import {chromium} from 'playwright';
 const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const errs=[];
-const go=async(first)=>{const ctx=await b.newContext({viewport:{width:1280,height:720}});if(!first)await ctx.addInitScript(()=>{localStorage.setItem('usir.first','1');localStorage.setItem('usir.tutDone','1');});
+const go=async(first)=>{const ctx=await b.newContext({viewport:{width:1280,height:720}});if(!first)await ctx.addInitScript(()=>{addEventListener('DOMContentLoaded',()=>{localStorage.setItem('usir.first','1');localStorage.setItem('usir.tutDone','1');});});
 const P=await ctx.newPage();P.setDefaultTimeout(60000);P.on('pageerror',e=>errs.push(e.message));await P.goto('file://'+process.cwd()+'/game.html'+(first?'#fr':'#menu'),{timeout:180000});await P.waitForFunction(()=>window.__ready,null,{timeout:180000});await P.waitForTimeout(2000);return P;};
 let P=await go(true);let E=(f,a)=>P.evaluate(f,a),s=ms=>P.waitForTimeout(ms);
 ok(await E(()=>!!document.querySelector('#r3o.fr32 details.fr32l summary')&&!document.querySelector('#r3o details.fr32l').open),'first run: licence collapsed in details');
