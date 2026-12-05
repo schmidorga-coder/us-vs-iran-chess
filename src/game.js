@@ -682,7 +682,7 @@ function frame(ms){requestAnimationFrame(frame);timer.update(ms);if(HL.__t0){con
  if(world)world.update(ms/1000,wdt);WXR.update(wdt);liveTick(wdt);clkTick(ms);opnTick();runTasks(t,true);const cdt=wdt*Math.max(.25,Math.min(2.5,rate(ft)*animMul()));if(CMD)CMD.update(cdt);window.__cdt=cdt;
  // timeline tasks run after the commanders so carried pieces follow this frame's hand, not last frame's
  runTasks(t,false);
- if(window.__rec)window.__rec();if(glowTiles)glowTiles.material.color.setScalar(.75+.25*Math.sin(ms/700));grade.uniforms.time.value=ms/1000;if(!document.hidden&&!window.__skipR)composer.render();if((++fcount&7)===0)thinkUI();}
+ if(window.__rec)window.__rec();if(glowTiles)glowTiles.material.color.setScalar(.75+.25*Math.sin(ms/700));grade.uniforms.time.value=ms/1000;if(!document.hidden&&!window.__skipR&&!coverSkip(ms))composer.render();if((++fcount&7)===0)thinkUI();}
 setStatus('SIMULATION START');requestAnimationFrame(frame);
 addEventListener('resize',()=>{renderer.setPixelRatio(DPR());composer.setPixelRatio?.(DPR());camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight);GFX.setSize(innerWidth,innerHeight);});
 enterMode('duel');buildFromBoard();showStart();updHUD();
@@ -4605,3 +4605,7 @@ window.__memKey=memKey;
 {const _sp=showPane;showPane=function(id,q){if(id!=='mmem'&&(VM.ph==='study'||VM.ph==='build')){clearInterval(VM.iv);VM.ph='idle';VM.q=null;VM.built={};}const r=_sp(id,q);if(id==='mmem')setTimeout(()=>{if(pane==='mmem'&&VM.ph!=='study'&&VM.ph!=='build')navFocus($('pmmodes').querySelector('.vmc.on'),true);},45);return r;};}
 Object.assign(window.__dbg,{mem:{state:()=>({lvl:memLvl().id,ph:VM.ph,q:VM.q?{...VM.q,board:{...VM.q.board}}:null,built:{...VM.built},sel:VM.sel,res:VM.res,rec:VM.rec,sess:{...VM.sess},coords:VM.coords,left:VM.ph==='study'?VM.end-performance.now():null,studyMs:VM.studyMs}),
  seed:s=>{VM.seed=s;VM.R=null;},level:i=>{VM.lvl=i;memIdle();},start:()=>memStart(),ready:()=>memReady(),place:(s,c)=>{const o=VM.sel;VM.sel=c;memPlace(s);VM.sel=o;},check:()=>memCheck(),idle:()=>memIdle(),setLeft:ms=>{VM.end=performance.now()+ms;},rec:()=>MEM.load(localStorage)}});
+// 10.44 · while a large menu pane (Analysis Board, Memory Trainer, Updates …) covers most of the screen, the 3D backdrop only redraws twice a second
+let coverLastR=0;function coverSkip(ms){if(!window.__paneCover||!menuLive()||window.__noCoverSkip)return false;if(ms-coverLastR>=500){coverLastR=ms;window.__coverDraws=(window.__coverDraws||0)+1;return false;}window.__coverSkips=(window.__coverSkips||0)+1;return true;}
+{const _sp2=showPane;showPane=function(id,q){const r=_sp2.apply(this,arguments);window.__paneCover=0;if(id&&id!=='mmain')requestAnimationFrame(()=>{if(pane!==id)return;const el=$(id);if(!el)return;const b=el.getBoundingClientRect();window.__paneCover=(b.width*b.height)/(innerWidth*innerHeight)>.45?1:0;});return r;};}
+addEventListener('resize',()=>{coverLastR=0;});

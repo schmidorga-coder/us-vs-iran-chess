@@ -93,7 +93,8 @@ export function makeGlobe(host,{onPick}={}){prep();const pend=!ready()&&GW!==fal
   if(goal){C.position.lerp(goal,1-Math.pow(.02,raw));if(C.position.distanceTo(goal)<.01)goal=null;}ctl.update();if(SUN.dot(sunGoal)<-.9)SUN.set(SUN.x-SUN.z*.4,SUN.y,SUN.z+SUN.x*.4+1e-3).normalize();SUN.lerp(sunGoal,1-Math.pow(.15,dt)).normalize();earth.updateMatrixWorld();sun.position.copy(SUN.clone().applyMatrix4(earth.matrixWorld).normalize().multiplyScalar(5));ATU.sunW.value.copy(sun.position).normalize();clouds.rotation.y+=dt*.006;
   const pulse=.5+.5*Math.sin(t/260);for(const r of REGIONS){const P=pins[r.id],on=tg.has(r.id)||sel===r.id;P.ring.material.opacity=on?(sel===r.id?.95:.35+.5*pulse):0;P.ring.scale.setScalar(sel===r.id?1.15:1+.25*pulse);P.o.scale.setScalar(sel===r.id?1.35:1);}
   R.render(S,C);onFrame&&onFrame(t);}
- raf=requestAnimationFrame(loop);
+ // 10.44: where the GPU compiles shaders in parallel (KHR_parallel_shader_compile), build the globe's programs off the main thread before the first frame
+ if(R.extensions.has('KHR_parallel_shader_compile')&&R.compileAsync){R.compileAsync(S,C).catch(()=>{}).finally(()=>{if(alive&&!paused&&!raf){last=performance.now();raf=requestAnimationFrame(loop);}});}else raf=requestAnimationFrame(loop);
  return{get allies(){return na;},get dipArcs(){return arcs.children.filter(l=>l.userData.ally||l.userData.trade||l.userData.sanc).length;},set,focus,get sun(){return SUN.toArray();},
   // 10.41: World War keeps one globe for the session; closing pauses it so returning from a battle does not rebuild
   // the WebGL context, textures and shaders (that rebuild froze the game for many seconds on every return)

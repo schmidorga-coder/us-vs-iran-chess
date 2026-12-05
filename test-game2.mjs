@@ -1,6 +1,6 @@
 import {chromium} from 'playwright';
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
-const p=await b.newPage({viewport:{width:1280,height:720}});p.setDefaultTimeout(120000);
+const p=await b.newPage({viewport:{width:1280,height:720}});await p.addInitScript(()=>{addEventListener('DOMContentLoaded',()=>{localStorage.setItem('usir.first','1');localStorage.setItem('usir.tutDone','1');});});p.setDefaultTimeout(120000);
 const errs=[];p.on('console',m=>{if(['error','warning'].includes(m.type()))errs.push(m.type()+': '+m.text())});p.on('pageerror',e=>errs.push('pageerror: '+e.message));
 await p.goto('file://'+process.cwd()+'/game.html');await p.waitForFunction(()=>window.__ready,null,{timeout:180000});
 const S=()=>p.evaluate(()=>__dbg.state());const shot=n=>p.screenshot({path:`game2-${n}.png`,timeout:120000});const sleep=ms=>p.waitForTimeout(ms);
