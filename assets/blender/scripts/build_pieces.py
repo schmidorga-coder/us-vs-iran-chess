@@ -25,7 +25,8 @@ NATIONS = {
         "skin": (0.91, 0.74, 0.60), "hair": (0.29, 0.20, 0.12),
         "trim": [(0.70, 0.13, 0.20), (0.95, 0.95, 0.95), (0.24, 0.23, 0.43)],
         "metal": (0.55, 0.56, 0.55), "accent": (0.84, 0.69, 0.28),
-        "vehicle": (0.72, 0.64, 0.49), "style": "us",
+        "vehicle": (0.72, 0.64, 0.49), "finish": {"base": (0.33, 0.35, 0.21), "base_rm": (0.48, 0.10), "accent": (0.80, 0.60, 0.30), "accent_rm": (0.30, 0.85), "helm_rm": (0.50, 0.12), "name": "satin olive + brass"},
+        "style": "us",
     },
     "ir": {
         "camo": [(0.34, 0.41, 0.24), (0.24, 0.31, 0.17), (0.46, 0.50, 0.30), (0.15, 0.15, 0.10), (0.36, 0.29, 0.18)],
@@ -33,7 +34,8 @@ NATIONS = {
         "skin": (0.77, 0.60, 0.45), "hair": (0.11, 0.09, 0.08),
         "trim": [(0.14, 0.62, 0.25), (0.96, 0.96, 0.96), (0.85, 0.00, 0.00)],
         "metal": (0.45, 0.46, 0.42), "accent": (0.84, 0.69, 0.28),
-        "vehicle": (0.33, 0.41, 0.24), "style": "ir",
+        "vehicle": (0.33, 0.41, 0.24), "finish": {"base": (0.05, 0.36, 0.17), "base_rm": (0.20, 0.05), "accent": (0.92, 0.74, 0.26), "accent_rm": (0.22, 0.90), "helm_rm": (0.30, 0.08), "name": "green enamel + gold"},
+        "style": "ir",
     },
     "ru": {
         "camo": [(0.42, 0.45, 0.31), (0.30, 0.35, 0.22), (0.55, 0.55, 0.40), (0.24, 0.22, 0.16), (0.35, 0.31, 0.24)],
@@ -41,7 +43,8 @@ NATIONS = {
         "skin": (0.94, 0.78, 0.66), "hair": (0.43, 0.31, 0.20),
         "trim": [(0.96, 0.96, 0.96), (0.12, 0.31, 0.75), (0.84, 0.17, 0.12)],
         "metal": (0.50, 0.50, 0.48), "accent": (0.84, 0.69, 0.28),
-        "vehicle": (0.36, 0.40, 0.25), "style": "ru",
+        "vehicle": (0.36, 0.40, 0.25), "finish": {"base": (0.20, 0.21, 0.23), "base_rm": (0.34, 0.82), "accent": (0.66, 0.67, 0.69), "accent_rm": (0.24, 0.90), "helm_rm": (0.40, 0.70), "name": "gunmetal"},
+        "style": "ru",
     },
     "cn": {
         "camo": [(0.36, 0.42, 0.23), (0.47, 0.51, 0.31), (0.24, 0.28, 0.16), (0.55, 0.53, 0.35), (0.17, 0.19, 0.12)],
@@ -49,7 +52,8 @@ NATIONS = {
         "skin": (0.91, 0.74, 0.60), "hair": (0.08, 0.07, 0.06),
         "trim": [(0.87, 0.16, 0.06), (1.00, 0.87, 0.00), (0.87, 0.16, 0.06)],
         "metal": (0.48, 0.48, 0.45), "accent": (0.84, 0.69, 0.28),
-        "vehicle": (0.34, 0.39, 0.23), "style": "cn",
+        "vehicle": (0.34, 0.39, 0.23), "finish": {"base": (0.52, 0.05, 0.04), "base_rm": (0.16, 0.04), "accent": (0.95, 0.76, 0.20), "accent_rm": (0.22, 0.90), "helm_rm": (0.26, 0.06), "name": "red lacquer + gold"},
+        "style": "cn",
     },
 }
 
@@ -262,9 +266,15 @@ def plinth(parts, mats, nat, r=0.29):
     steel = mats["steel"]
     trim = mats["trim"]
     gold = mats["gold"]
-    # base slab
-    parts.append(add_cube("base0", (0, 0, 0.04), (r * 2.1, r * 2.1, 0.08), steel))
-    parts.append(add_cube("base1", (0, 0, 0.10), (r * 1.95, r * 1.95, 0.06), steel))
+    fin = mats["finish"]
+    # 11.0 remodel: lacquered slab with a chamfer step, an accent-metal collar and corner studs
+    parts.append(add_cube("base0", (0, 0, 0.035), (r * 2.12, r * 2.12, 0.07), fin))
+    parts.append(add_cube("base0b", (0, 0, 0.074), (r * 2.02, r * 2.02, 0.012), gold))
+    parts.append(add_cube("base1", (0, 0, 0.105), (r * 1.92, r * 1.92, 0.05), fin))
+    parts.append(add_cube("collar", (0, 0, 0.134), (r * 1.30, r * 1.30, 0.012), gold))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            parts.append(add_cube(f"stud{sx}{sy}", (sx * r * 0.88, sy * r * 0.88, 0.132), (0.035, 0.035, 0.016), gold))
     # national ring segments (front +Y in blender = game +Z after our orient)
     # thin trim blocks on rim
     for i, ang in enumerate((0, 120, 240)):
@@ -413,11 +423,13 @@ def build_mats(nat, key):
         "skin": make_mat(f"{key}_skin", nat["skin"], 0.02, 0.55),
         "boot": make_mat(f"{key}_boot", nat["boot"], 0.05, 0.8),
         "gear": make_mat(f"{key}_gear", nat["gear"], 0.1, 0.65),
-        "helm": make_mat(f"{key}_helm", nat["helm"], 0.15, 0.5),
+        "helm": make_mat(f"{key}_helm", nat["helm"], nat["finish"]["helm_rm"][1], nat["finish"]["helm_rm"][0]),
         "hair": make_mat(f"{key}_hair", nat["hair"], 0.02, 0.7),
         "steel": make_mat(f"{key}_steel", (0.55, 0.57, 0.58), 0.55, 0.35),
         "gun": make_mat(f"{key}_gun", (0.12, 0.13, 0.13), 0.7, 0.4),
-        "gold": make_mat(f"{key}_gold", nat["accent"], 0.85, 0.28),
+        "gold": make_mat(f"{key}_gold", nat["finish"]["accent"], nat["finish"]["accent_rm"][1], nat["finish"]["accent_rm"][0]),
+        # 11.0: per-nation gloss style for the plinth (satin olive / green enamel / gunmetal / red lacquer)
+        "finish": make_mat(f"{key}_finish", nat["finish"]["base"], nat["finish"]["base_rm"][1], nat["finish"]["base_rm"][0]),
         "trim": make_mat(f"{key}_trim", nat["trim"][0], 0.2, 0.45),
         "vehicle": make_mat(f"{key}_veh", nat["vehicle"], 0.25, 0.55),
         "vehicle2": make_mat(f"{key}_veh2", tuple(max(0, c - 0.08) for c in nat["vehicle"]), 0.3, 0.5),
@@ -457,7 +469,8 @@ def build_piece(nation_key, ptype):
 
     name = f"{nation_key}_{ptype}"
     obj = join_objs(parts, name)
-    bevel(obj, width=0.016 if ptype != "r" else 0.014, segments=2)
+    # 11.0 polish: four-segment rounded bevels (was 2) for smoother highlights on the gloss finishes
+    bevel(obj, width=0.018 if ptype != "r" else 0.015, segments=4)
     # Bake AO into FLOAT_COLOR (keeps multi-material slots for glTF PBR too)
     bake_ao_preserving_materials(obj)
     # Multiply each Principled base colour toward a slightly AO-aware look is already in VC;

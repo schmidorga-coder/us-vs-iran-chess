@@ -200,6 +200,21 @@ export function buildBlenderBoard(grp, TH, cross, rnd, validMask=null) {
     roughness: TH.id === 'classic' || TH.id === 'arctic' ? 0.45 : 0.78,
     metalness: TH.id === 'carrier' ? 0.2 : (TH.id === 'moon' || TH.id === 'mars' ? 0.15 : 0.06),
   });
+  // 11.0 Materials 2.0: varnished squares. Glossy varnish in the middle of each square with a little per-square variation,
+  // worn satin and a darker groove toward the bevelled edge, so the board reads as finished wood/stone instead of flat colour.
+  {const c = bb.getCenter(new THREE.Vector3()), h = bb.getSize(new THREE.Vector3()).multiplyScalar(0.5);
+   mat.onBeforeCompile = sh => {
+    sh.uniforms.tC = {value: c}; sh.uniforms.tHx = {value: h};
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform vec3 tC,tHx;varying vec3 vTL;varying float vTid;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTL=(position-tC)/max(tHx,vec3(1e-4));\n#ifdef USE_INSTANCING\nvTid=float(gl_InstanceID);\n#else\nvTid=0.;\n#endif');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTL;varying float vTid;')
+      .replace('#include <normal_fragment_begin>', `float te=max(abs(vTL.x),abs(vTL.z)),tedge=smoothstep(.8,.98,te);
+       float tr=fract(sin(vTid*91.7+3.1)*43758.5453);vec2 twq=floor(vTL.xz*7.);float twn=fract(sin(dot(twq,vec2(12.9898,78.233))+vTid*1.7)*43758.5453);
+       float tvar=roughnessFactor*.5+.08*tr+twn*.12*smoothstep(.35,.9,te);
+       roughnessFactor=clamp(mix(tvar,min(1.,roughnessFactor+.15),tedge),.06,1.);diffuseColor.rgb*=1.-.2*tedge;
+       #include <normal_fragment_begin>`);
+   };
+   mat.customProgramCacheKey = () => 'tileVarnish1';}
   // Tint via instance color (multiply with white VC albedo)
   const im = new THREE.InstancedMesh(tileGeo, mat, list.length);
   im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);

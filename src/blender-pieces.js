@@ -1,3 +1,9 @@
+import {patchFinish, FINISH_KEY} from './finish.mjs';
+export const METAL_CAP = 0.85;
+// Russia: gunmetal plinth and helmet, bright steel trim (metalness, roughness)
+// [metalness, roughness, albedo gain]: metals reflect their base colour, so the dark paint albedo is lifted to a steel F0
+const GM = {finish: [0.82, 0.34, 2.2], helm: [0.7, 0.4, 1.8], gold: [0.9, 0.24, 1.15]};
+export const gunmetal = n => { const m = /^ru_[pnbqkr]_(finish|helm|gold)$/.exec(n || ''); return m ? GM[m[1]] : null; };
 // Blender 5.3 stylised-voxel pieces (meshopt GLB, offline). Falls back to procedural models.js.
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -91,7 +97,10 @@ function extractMerged(gltf) {
       if (hasVC && mat.color) mat.color.setRGB(1, 1, 1);
       mat.flatShading = false;
       mat.roughness = mat.roughness ?? 0.6;
-      mat.metalness = Math.min(mat.metalness ?? 0.1, 0.35);
+      // 11.0 polish: the cap was .35 (everything read as paint); metals now reach .85, and Russia's gunmetal kit is forced to real metal
+      mat.metalness = Math.min(mat.metalness ?? 0.1, METAL_CAP);
+      const gm = gunmetal(mat.name);
+      if (gm) { mat.metalness = gm[0]; mat.roughness = gm[1]; if (mat.color) mat.color.multiplyScalar(gm[2]); }
       mat.envMapIntensity = 1.2;
       mat.needsUpdate = true;
       sharedMats.add(mat);
@@ -131,8 +140,9 @@ function pieceMatRM() {
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vRM;')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vRM.x;')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vRM.y;');
+    patchFinish(sh);
   };
-  m.customProgramCacheKey = () => 'pieceRM1';
+  m.customProgramCacheKey = () => 'pieceRM1' + FINISH_KEY;
   sharedMats.add(m);
   PIECE_MAT = m;
   return m;
@@ -151,11 +161,11 @@ function mergeGeometriesWithGroups(geos, mats) {
     const v0 = base;
     for (let i = 0; i < p.count; i++) {
       pos.push(p.getX(i), p.getY(i), p.getZ(i));
-      rm.push(Math.min(1, mats[mi]?.roughness ?? .6), Math.min(.35, mats[mi]?.metalness ?? .1));
+      rm.push((gunmetal(mats[mi]?.name)?.[1] ?? Math.min(1, mats[mi]?.roughness ?? .6)), (gunmetal(mats[mi]?.name)?.[0] ?? Math.min(METAL_CAP, mats[mi]?.metalness ?? .1)));
       if (n) nor.push(n.getX(i), n.getY(i), n.getZ(i));
       else nor.push(0, 1, 0);
       if (hasCol) {
-        if (c) col.push(c.getX(i), c.getY(i), c.getZ(i));
+        if (c) { const k = gunmetal(mats[mi]?.name)?.[2] ?? 1; col.push(Math.min(1, c.getX(i) * k), Math.min(1, c.getY(i) * k), Math.min(1, c.getZ(i) * k)); }
         else col.push(1, 1, 1);
       }
     }

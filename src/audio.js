@@ -3,7 +3,7 @@
 import VOICE0 from './voice-data.js';
 import RV from './radio-voice.js';
 const VOICE={};for(const k of new Set([...Object.keys(VOICE0),...Object.keys(RV)]))VOICE[k]={...(VOICE0[k]||{}),...(RV[k]||{})};
-export function makeAudio(AC,{sfx:sfxBus,mus:musBus,voice:voiceBus,ui:uiBus}){
+export function makeAudio(AC,{sfx:sfxBus,mus:musBus,voice:voiceBus,ui:uiBus,amb:ambOut}){
  const stats={};const hit=k=>{stats[k]=(stats[k]||0)+1;};
  const now=()=>AC.currentTime;
  // shared reverb send (generated impulse, stereo)
@@ -15,6 +15,13 @@ export function makeAudio(AC,{sfx:sfxBus,mus:musBus,voice:voiceBus,ui:uiBus}){
  const osc=(type,f,t,dur,out,peak=.3,a=.005)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);env(g,t,a,peak,dur);o.connect(g);g.connect(out);o.start(t);o.stop(t+a+dur+.05);return o;};
  const burst=(t,dur,ft,fq,q,peak,out,a=.002)=>{const n=noise(),f=AC.createBiquadFilter(),g=AC.createGain();f.type=ft;f.frequency.setValueAtTime(fq,t);f.Q.value=q;env(g,t,a,peak,dur);n.connect(f);f.connect(g);g.connect(out);n.start(t,Math.random()*1.5);n.stop(t+a+dur+.05);return f;};
  const pan=(x,out)=>{if(!AC.createStereoPanner)return out;const p=AC.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,x));p.connect(out);return p;};
+ // 11.0 piece materials (match the per-nation finishes): partials [ratio, level, decay]
+ const MAT={
+  wood:{body:180,f0:760,part:[[1,.14,.04],[2.3,.05,.03]],click:[3000,.03,.3],scrape:900},
+  brass:{body:170,f0:1650,part:[[1,.08,.22],[2.76,.05,.16],[5.4,.025,.1]],click:[3600,.02,.26],scrape:1300,wave:'sine'},
+  enamel:{body:200,f0:2300,part:[[1,.07,.09],[3.1,.04,.06]],click:[5200,.015,.34],scrape:1700},
+  gunmetal:{body:150,f0:1180,part:[[1,.09,.34],[2.41,.06,.26],[3.93,.04,.18],[6.12,.02,.12]],click:[2600,.025,.3],scrape:1100},
+  lacquer:{body:190,f0:980,part:[[1,.12,.07],[2.1,.05,.05]],click:[4100,.022,.28],scrape:1000}};
  // ---------- game SFX ----------
  const S={
   lift(x=0){hit('lift');const t=now(),o=pan(x,sfxBus);const f=burst(t,.22,'bandpass',500,1.4,.07,o,.06);f.frequency.exponentialRampToValueAtTime(1600,t+.25);osc('sine',300,t,.06,o,.05);},
@@ -26,6 +33,16 @@ export function makeAudio(AC,{sfx:sfxBus,mus:musBus,voice:voiceBus,ui:uiBus}){
    burst(t,.18,'lowpass',2400,.7,.6,o);const b=osc('square',70,t,.25,o,.25);b.frequency.exponentialRampToValueAtTime(38,t+.25);
    for(let i=0;i<7+q*6;i++){const tt=t+.06+Math.random()*.45;osc('triangle',900+Math.random()*1900,tt,.025+Math.random()*.03,o,.05+Math.random()*.06);burst(tt,.02,'highpass',2500,1,.06,o);}
    burst(t,.4,'lowpass',900,1,.15,sfxVerb);if(q)S.sting('loss',.5);},
+  // 11.0 layered piece sounds by material: body thump + material transient + felt + room
+  land(x=0,heavy=0,mat='wood'){hit('land:'+mat);const t=now(),o=pan(x,sfxBus);const M=MAT[mat]||MAT.wood;
+   const b=osc('sine',M.body*(1-heavy*.22),t,.1+heavy*.04,o,.45+heavy*.15);b.frequency.exponentialRampToValueAtTime(M.body*.5,t+.09);
+   for(const [h,v,d] of M.part)osc(M.wave||'sine',M.f0*h*(1+(Math.random()-.5)*.02),t+.002,d,o,v);
+   burst(t,M.click[1],'bandpass',M.click[0],2.2,M.click[2],o);burst(t+.004,.05,'lowpass',420,.8,.06,o);
+   burst(t,.06,'bandpass',M.click[0],2.5,.05,sfxVerb);},
+  lift2(x=0,mat='wood'){hit('lift:'+mat);const t=now(),o=pan(x,sfxBus);const M=MAT[mat]||MAT.wood;
+   burst(t,.012,'bandpass',M.click[0]*1.3,3,M.click[2]*.35,o);const f=burst(t+.01,.24,'bandpass',450,1.2,.05,o,.07);f.frequency.exponentialRampToValueAtTime(1500,t+.25);},
+  slide2(x=0,d=.3,mat='wood'){hit('slide:'+mat);const t=now(),o=pan(x,sfxBus);const M=MAT[mat]||MAT.wood;
+   const f=burst(t,d,'bandpass',M.scrape,1.1,.045,o,d*.35);f.frequency.linearRampToValueAtTime(M.scrape*.7,t+d);burst(t,d,'lowpass',260,.7,.05,o,d*.3);},
   baton(x=0){hit('baton');const t=now(),o=pan(x,sfxBus);// brass ferrule tick + claw snap
    osc('sine',2350,t,.08,o,.08);osc('sine',3710,t,.05,o,.05);osc('sine',5230,t+.012,.03,o,.03);burst(t+.012,.012,'highpass',5000,1,.12,o);},
   chair(x=0,k=''){hit('chair');const t=now(),o=pan(x,sfxBus);// wooden creak: rubbed resonances with pitch wobble
@@ -145,7 +162,7 @@ export function makeAudio(AC,{sfx:sfxBus,mus:musBus,voice:voiceBus,ui:uiBus}){
   if(bar%4===1||(I>.5&&bar%2===1)){let pos=2+(R()*3|0);for(let i=0;i<6;i++){const on=i*spb*(R()<.5?.5:1)+(i?spb*.5:0);if(on>=B)break;if(R()<.3)continue;pos=Math.max(0,Math.min(N.sc.length-1,pos+((R()*5|0)-2)));natVoice(out,N.v,r+12+N.sc[pos],t+on,spb*(N.v==='zither'?.6:.9));}}
   const po=stemOut(name,'perc');if(N.p==='gong'){if(bar%8===0)natPerc(po,'gong',t,.8);}else for(let i=0;i<4;i++)if(R()<.25+I*.5)natPerc(po,N.p,t+spb*(i+(R()<.3?.5:0)),.5+I*.4);}
  // ---------- 10.12 ambience: procedural soundscape per board theme ----------
- const ambBus=AC.createGain();ambBus.gain.value=0;ambBus.connect(sfxBus);const AMB={id:null,nodes:[],tm:null,lvl:.55};
+ const ambBus=AC.createGain();ambBus.gain.value=0;ambBus.connect(ambOut||sfxBus);const AMB={id:null,nodes:[],tm:null,lvl:.55};
  const AMBDEF={desert:['wind',700,.5],arctic:['wind',1400,.8],stratos:['wind',1800,.9],skyisland:['wind',1100,.6],mars:['wind',500,.5],moon:['hum',0,0],jungle:['rain',0,0],sakura:['chime',900,.3],snowglobe:['chime',1500,.25],
   urban:['war',0,0],carrier:['sea',0,0],strait:['sea',0,0],volcano:['lava',0,0],cyber:['hum',0,0],nightops:['night',0,0],classic:['room',0,0]};
  function loopN(ft,f,q,v){const n=AC.createBufferSource();n.buffer=noise(1).buffer;n.loop=true;const fl=AC.createBiquadFilter();fl.type=ft;fl.frequency.value=f;fl.Q.value=q;const g=AC.createGain();g.gain.value=v;n.connect(fl);fl.connect(g);g.connect(ambBus);n.start();AMB.nodes.push(n);return {fl,g};}
@@ -158,8 +175,16 @@ export function makeAudio(AC,{sfx:sfxBus,mus:musBus,voice:voiceBus,ui:uiBus}){
   else if(kind==='night'){osc('sine',4400,t,.03,o,.01);osc('sine',4400,t+.07,.03,o,.01);}
   else if(kind==='hum'){osc('sine',1200+Math.random()*1800,t,.04,o,.012);}
   else if(kind==='room'){burst(t,.01,'highpass',5000,1,.012,o);}
-  else if(kind==='sea'){osc('sine',900+Math.random()*300,t,.12,o,.008);}}
- const ambient={set(id){if(id===AMB.id)return;AMB.id=id;const t=now();ambBus.gain.cancelScheduledValues(t);ambBus.gain.setValueAtTime(ambBus.gain.value,t);ambBus.gain.linearRampToValueAtTime(0,t+.8);
+  else if(kind==='sea'){osc('sine',900+Math.random()*300,t,.12,o,.008);}
+  // 11.0 Ambience 2.0 detail layer
+  else if(kind==='gust'){const f=burst(t,2.4,'bandpass',500,.8,.09,o,1.1);f.frequency.linearRampToValueAtTime(1400,t+1.2);f.frequency.linearRampToValueAtTime(600,t+2.4);}
+  else if(kind==='creak'){const c=osc('sawtooth',90+Math.random()*60,t,.5,o,.02,.08);c.frequency.linearRampToValueAtTime(140+Math.random()*80,t+.45);burst(t,.4,'bandpass',900,4,.02,o,.1);}
+  else if(kind==='bird'){const f0=2200+Math.random()*1600;for(let i=0;i<2+(Math.random()*3|0);i++){const c=osc('sine',f0,t+i*.13,.09,o,.018,.01);c.frequency.exponentialRampToValueAtTime(f0*(1.25+Math.random()*.3),t+i*.13+.08);}}
+  else if(kind==='drip'){const d=osc('sine',1400+Math.random()*900,t,.06,o,.03,.002);d.frequency.exponentialRampToValueAtTime(2600,t+.05);}
+  else if(kind==='radio'){burst(t,.35,'bandpass',1800,3,.025,o,.02);osc('square',1200,t+.36,.06,o,.008);}
+  else if(kind==='crackle'){for(let i=0;i<4+(Math.random()*6|0);i++)burst(t+Math.random()*.6,.006,'highpass',2000+Math.random()*3000,1,.04+Math.random()*.05,o,.001);}}
+ const AMB2={desert:['gust',.5,4200],arctic:['creak',.45,3600],stratos:['gust',.6,3800],skyisland:['bird',.5,3000],mars:['gust',.45,4600],moon:['radio',.3,6000],jungle:['bird',.6,2400],sakura:['bird',.4,3400],snowglobe:['creak',.25,5200],urban:['radio',.35,5600],carrier:['radio',.4,5000],strait:['bird',.35,4200],volcano:['crackle',.7,1300],cyber:['radio',.4,4400],nightops:['radio',.3,5200],classic:['crackle',.8,900]};
+ const ambient={set(id){if(id===AMB.id)return;AMB.id=id;clearInterval(AMB.tm2);AMB.tm2=null;const t=now();ambBus.gain.cancelScheduledValues(t);ambBus.gain.setValueAtTime(ambBus.gain.value,t);ambBus.gain.linearRampToValueAtTime(0,t+.8);
    const old=AMB.nodes;AMB.nodes=[];setTimeout(()=>old.forEach(n=>{try{n.stop();}catch(e){}}),900);clearInterval(AMB.tm);AMB.tm=null;const D=AMBDEF[id];hit('amb:'+(id||'off'));if(!D)return;const [k,f,dep]=D;
    if(k==='wind'||k==='chime'){const w=loopN('bandpass',f,.6,.5);lfo(w.fl.frequency,.07,f*dep*.6);lfo(w.g.gain,.11,.25);}
    if(k==='rain'){loopN('highpass',2500,.5,.18);loopN('lowpass',500,.7,.25);}
@@ -170,7 +195,11 @@ export function makeAudio(AC,{sfx:sfxBus,mus:musBus,voice:voiceBus,ui:uiBus}){
    if(k==='night'){loopN('bandpass',4300,8,.05);loopN('lowpass',300,.7,.18);}
    if(k==='room'){loopN('lowpass',260,.6,.18);}
    const per={chime:2600,war:5200,lava:900,rain:1700,night:1500,hum:2200,room:2000,sea:2400,wind:0}[k];if(per)AMB.tm=setInterval(()=>{if(Math.random()<.6)ambEvent(k);},per);
+   {const L2=AMB2[id];if(L2)AMB.tm2=setInterval(()=>{if(Math.random()<L2[1])ambEvent(L2[0]);},L2[2]);}
+   // wide stereo air bed so the soundscape is no longer mono in the middle
+   if(id!=='classic'&&id!=='moon')for(const x of [-.75,.75]){const n=AC.createBufferSource();n.buffer=noise(1).buffer;n.loop=true;n.playbackRate.value=x<0?1:.93;const fl=AC.createBiquadFilter();fl.type='highpass';fl.frequency.value=2200;const g=AC.createGain();g.gain.value=.025;n.connect(fl);fl.connect(g);g.connect(pan(x,ambBus));n.start();AMB.nodes.push(n);}
    ambBus.gain.linearRampToValueAtTime(AMB.lvl,t+3);},
+  event(k){try{ambEvent(k);}catch(e){}},
   level(v){AMB.lvl=v;const t=now();ambBus.gain.cancelScheduledValues(t);ambBus.gain.setTargetAtTime(AMB.id?v:0,t,.4);},
   info:()=>({id:AMB.id,lvl:AMB.lvl,nodes:AMB.nodes.length}),ids:()=>Object.keys(AMBDEF)};
  // ---------- 10.12 richer move/capture layers ----------
@@ -192,5 +221,5 @@ export function makeAudio(AC,{sfx:sfxBus,mus:musBus,voice:voiceBus,ui:uiBus}){
   lines:f=>Object.keys(VOICE[f]||{}),busy:f=>(busyUntil[f]||0)>now(),
   // 1.2 lip-sync: mouth opening from RMS, width from spectral centroid of the live voice signal
   level(f){const an=AN[f];if(!an||(busyUntil[f]||0)<now())return null;an.getFloatTimeDomainData(ABUF);let e=0;for(let i=0;i<512;i++)e+=ABUF[i]*ABUF[i];const rms=Math.sqrt(e/512);an.getByteFrequencyData(FBUF);let n=0,d=0;for(let i=1;i<256;i++){n+=i*FBUF[i];d+=FBUF[i];}const cen=d?n/d/256:0;return{open:Math.min(1,rms*6),wide:Math.min(1,cen*3)};}};
- return {S,UI,music,voice,stats,ambient};
+ return {S,UI,music,voice,stats,ambient,MAT};
 }

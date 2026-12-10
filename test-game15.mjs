@@ -10,7 +10,7 @@ await p.goto('file://'+process.cwd()+'/game.html',{timeout:180000});await p.wait
 const fx=()=>p.evaluate(()=>__dbg.fx());const so=(k,v)=>p.evaluate(([k,v])=>__dbg.setOpt(k,v),[k,v]);
 let f=await fx();ok(f.preset==='low'&&!f.ao,'first launch on a software renderer auto-picks Low ('+f.gpu[1].slice(0,40)+')');
 await so('gfx','high');f=await fx();ok(f.ao&&f.bloom&&f.ibl&&f.shadow===2048&&!f.dof,'High: AO, bloom, PBR lighting, 2048 shadows, DoF idle outside cinematics');
-ok(['render','ao','dof(off)','bloom','grade'].every((n,i)=>f.passes[i]===n)&&f.passes.indexOf('output')>f.passes.indexOf('grade')&&/^smaa/.test(f.passes[f.passes.length-1])&&!f.passes.includes('?')&&!f.passes.includes('?(off)'),'composer order '+f.passes.join(' > '));
+ok(['render','ao','dof(off)','bloom'].every((n,i)=>f.passes[i]===n)&&f.passes.slice(4,f.passes.indexOf('grade')).map(p=>p.replace('(off)','')).join()==='rays,adapt,shock'&&f.passes.indexOf('output')>f.passes.indexOf('grade')&&/^smaa/.test(f.passes[f.passes.length-1])&&!f.passes.includes('?')&&!f.passes.includes('?(off)'),'composer order '+f.passes.join(' > '));
 await so('gfx','ultra');f=await fx();ok(f.shadow===4096&&f.radius===7&&f.tm===6,'Ultra: 4096 soft shadows and AgX tone mapping');
 await so('gfx','low');f=await fx();ok(!f.ao&&!f.bloom&&!f.ibl&&f.shadow===1024&&f.tm===4,'Low: effects off, 1024 shadows, ACES');
 ok(await p.evaluate(()=>__dbg.gfx().dpr<=1.4),'Low lowers render scale');

@@ -7,9 +7,9 @@
   },
   {
     "name": "board_frame",
-    "verts": 168,
-    "faces": 324,
-    "bytes_raw": 36196
+    "verts": 1120,
+    "faces": 2160,
+    "bytes_raw": 225640
   },
   {
     "name": "board_slab",
@@ -19,9 +19,9 @@
   },
   {
     "name": "board_corner",
-    "verts": 112,
-    "faces": 216,
-    "bytes_raw": 25336
+    "verts": 280,
+    "faces": 540,
+    "bytes_raw": 59604
   },
   {
     "name": "props_desert",

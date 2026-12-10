@@ -40,6 +40,7 @@ await E(()=>{window.__acEnd=null;__dbg.acad.start('kp-win','8/8/8/8/8/2k5/2P5/K7
 await p.waitForFunction(()=>window.__acEnd,null,{timeout:20000}).catch(()=>{});await s(500);
 en=await E(()=>({e:window.__acEnd,r:document.getElementById('endres').textContent,n:document.getElementById('endnext').textContent}));
 ok(en.e&&!en.e.ok&&/FAILED/.test(en.r)&&/RETRY/.test(en.n),'losing the pawn fails the drill with a retry '+JSON.stringify(en));
+await s(2500);{const r2=await E(()=>document.getElementById('endres').textContent);ok(/FAILED/.test(r2),'the K v K draw that follows does not replace the drill result '+r2);}
 // a mate drill counts the win
 await E(()=>{window.__acEnd=null;__dbg.acad.start('rr-mate','6k1/8/6K1/8/8/8/8/R7 w - - 0 1');});await s(3500);
 await E(()=>__dbg.tryMove('a1','a8'));await p.waitForFunction(()=>window.__acEnd,null,{timeout:30000}).catch(()=>{});await s(500);

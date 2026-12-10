@@ -8,7 +8,7 @@ const C=h=>new THREE.Color(h);
 // ---------- theme data ----------
 // tiles: L/D = [base, variant] colours, acc = accent kind, glow = emissive accent colour
 export const THEMES=[
-{id:'desert',name:'Desert Outpost',desc:'Sand, sandbags and a burning sunset',sky:[0x3d6fae,0xe9b77a,0xf4d3a0],sun:[0xffd6a0,2.6,[-6,9,4]],hemi:[0xffe4c4,0x6a4a2c,1.6],fog:[0xe6c08e,30,120],exp:1.05,sat:1.05,sunDisc:0xfff0c8,
+{id:'desert',name:'Desert Outpost',desc:'Sand, sandbags and a burning sunset',sky:[0x3d6fae,0xe9b77a,0xf4d3a0],sun:[0xffd6a0,2.6,[-6,9,4]],hemi:[0xffe4c4,0x6a4a2c,1.35],fog:[0xe6c08e,44,140],exp:1.0,sat:1.08,sunDisc:0xfff0c8,
  tiles:{L:[0xd8c195,0xcdb586],D:[0x8a6a45,0x7d5f3c],acc:'desert'},frame:[0x5a4128,0x2a1f14],slab:0x4a3826,lab:'#f4e2c0',
  ground:{c:[0xc99b62,0xd8b07a,0xe7c690],amp:2.2,sc:.06,kind:'dunes'},props:[['tent',7],['palm',10],['tower',3],['rock',14],['bunker',4],['camel',0],['ruin',5]],
  part:{c:0xe8cfa2,n:420,s:.09,vy:-.05,vx:1.2,o:.55},life:['clouds','birds','jeep','heat'],fx:{smoke:0xd9b98a,deb:0xc8a46e,sfx:'thud'}},
@@ -51,7 +51,7 @@ export const THEMES=[
  tiles:{L:[0x1e2850,0x1a2348],D:[0x0a0d1e,0x080a18],acc:'neon',glow:0x20f0ff},frame:[0x0a0a14,0xff2ad0],slab:0x05050a,lab:'#ff7ae8',
  ground:{kind:'grid',c:[0x0a0418,0xff2ad0,0x20f0ff]},props:[['neontower',24],['pyramidneon',3]],
  part:{c:0x60f0ff,n:220,s:.06,vy:.4,vx:0,o:.9,glow:1},life:['synthsun','hovercars'],fx:{smoke:0x8a2aff,deb:0x20f0ff,sfx:'zap'}},
-{id:'classic',name:'Classic Hall',desc:'Marble and walnut in a grand library',sky:[0x1a120c,0x3a2618,0x5a3a22],sun:[0xffe0b0,2.0,[-4,10,3]],hemi:[0xffe8cc,0x3a2414,1.5],fog:[0x2a1a10,24,70],exp:1.1,sat:1.0,
+{id:'classic',name:'Classic Hall',desc:'Marble and walnut in a grand library',sky:[0x1a120c,0x3a2618,0x5a3a22],sun:[0xffe0b0,2.0,[-4,10,3]],hemi:[0xffe8cc,0x3a2414,1.3],fog:[0x2a1a10,34,80],exp:1.08,sat:1.02,
  tiles:{L:[0xece6da,0xe2dbcd],D:[0x6a3f22,0x5c361c],acc:'marble'},frame:[0x3a2212,0xc8a040],slab:0x24140a,lab:'#f0d890',
  ground:{kind:'floor',c:[0x4a2e1a,0x5a3820,0x3a2414]},props:[['shelf',14],['column',10,0xd8d0c0],['candle',10],['globe',2],['armchair',3]],
  part:{c:0xffe8b0,n:140,s:.04,vy:.05,vx:.05,o:.6,glow:1},life:['candles','chandelier'],fx:{smoke:0xd8d0c0,deb:0xece6da,sfx:'clack'}},
@@ -198,8 +198,8 @@ export function buildWorld(T,cross,q='med'){
  if(G.kind==='floor'){const cv=document.createElement('canvas');cv.width=cv.height=256;const x=cv.getContext('2d');for(let i=0;i<16;i++)for(let j=0;j<4;j++){x.fillStyle=['#4a2e1a','#553521','#3f2716','#5e3b22'][(i*7+j*3)%4];x.fillRect(j*64+(i%2)*32,i*16,64,16);x.strokeStyle='#2a180c';x.strokeRect(j*64+(i%2)*32,i*16,64,16);}
   const tx=new THREE.CanvasTexture(cv);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.repeat.set(24,24);tx.colorSpace=THREE.SRGBColorSpace;tx.magFilter=THREE.NearestFilter;const fm=new THREE.MeshStandardMaterial({map:tx,roughness:.6,metalness:.1});
   const fl=new THREE.Mesh(new THREE.PlaneGeometry(120,120).rotateX(-Math.PI/2),fm);fl.position.y=-.76;fl.receiveShadow=true;add(fl);own.push(fm,tx,fl.geometry);
-  const rug=new THREE.Mesh(new THREE.BoxGeometry(R0*2+5,.04,R0*2+5),new THREE.MeshStandardMaterial({color:0x6a1a1a,roughness:1}));rug.position.y=-.74;rug.receiveShadow=true;add(rug);own.push(rug.geometry,rug.material);
-  const rug2=new THREE.Mesh(new THREE.BoxGeometry(R0*2+4,.05,R0*2+4),new THREE.MeshStandardMaterial({color:0x8a2a1a,roughness:1}));rug2.position.y=-.73;add(rug2);own.push(rug2.geometry,rug2.material);}
+  const rug=new THREE.Mesh(new THREE.BoxGeometry(R0*2+5,.04,R0*2+5),new THREE.MeshStandardMaterial({color:0x3a2a22,roughness:1}));rug.position.y=-.74;rug.receiveShadow=true;add(rug);own.push(rug.geometry,rug.material);
+  const rug2=new THREE.Mesh(new THREE.BoxGeometry(R0*2+4,.05,R0*2+4),new THREE.MeshStandardMaterial({color:0x6e3a2c,roughness:.95}));rug2.position.y=-.73;add(rug2);own.push(rug2.geometry,rug2.material);}
  if(G.kind==='grid'){const gh=new THREE.GridHelper(260,130,G.c[1],G.c[1]);gh.position.y=-.76;gh.material.transparent=true;gh.material.opacity=.55;add(gh);own.push(gh.geometry,gh.material);
   const fl=new THREE.Mesh(new THREE.PlaneGeometry(400,400).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:G.c[0]}));fl.position.y=-.8;add(fl);own.push(fl.geometry,fl.material);
   ups.push(t=>{gh.position.z=(t*2)%2;});}
@@ -281,7 +281,7 @@ export function buildWorld(T,cross,q='med'){
   const s=new THREE.Mesh(new THREE.PlaneGeometry(70,70),sm);s.position.set(0,12,-150);add(s);own.push(s.geometry);ups.push(t=>sm.uniforms.t.value=t);}
  if(L.has('hovercars')){const hm=[glowM(0xff2ad0),glowM(0x20f0ff),glowM(0xffd040)];const hg=box(1,.25,.5);const hc=[];for(let i=0;i<14;i++){const m=new THREE.Mesh(hg,hm[i%3]);add(m);hc.push({m,lane:i%4,o:r(),sp:.03+r()*.04,dir:i%2?1:-1});}
   ups.push(t=>hc.forEach(o=>{const u=((t*o.sp+o.o)%1)*2-1;o.m.position.set(u*70*o.dir,6+o.lane*3,-24-o.lane*10);}));}
- if(L.has('candles')){[[-R0-4,-R0-2],[R0+4,-R0-2]].forEach(([x,z])=>plight(0xffb060,6,14,x,2,z));ups.push(t=>lights.forEach((l,i)=>l.intensity=5.5+Math.sin(t*11+i*3)*.6+Math.sin(t*23.3+i)*.3));}
+ if(L.has('candles')){[[-R0-4,-R0-2],[R0+4,-R0-2]].forEach(([x,z])=>plight(0xffd2a6,6,14,x,2,z));ups.push(t=>lights.forEach((l,i)=>l.intensity=5.5+Math.sin(t*11+i*3)*.6+Math.sin(t*23.3+i)*.3));}
  if(L.has('chandelier')){const cv=new Vox();for(let a=0;a<12;a++){const x=Math.round(Math.cos(a*.52)*6),z=Math.round(Math.sin(a*.52)*6);cv.set(x,0,z,0xc8a040);cv.set(x,1,z,0xf0e8d0);}cv.box(0,0,0,0,30,0,0x3a2a1a);const cg=cv.geo(.25,.02,0,rng(3));own.push(cg);const c=new THREE.Mesh(cg,mat);c.position.set(0,13,-4);add(c);
   const lg=box(.2,.25,.2),lm=glowM(0xffd080);for(let a=0;a<12;a++){const m=new THREE.Mesh(lg,lm);m.position.set(Math.cos(a*.52)*1.5,.6,Math.sin(a*.52)*1.5);c.add(m);}}
  if(L.has('dome')){const dm=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.BackSide,fog:false,uniforms:{},vertexShader:'varying vec3 n,v;void main(){n=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.);v=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',

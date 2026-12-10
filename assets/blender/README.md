@@ -3,7 +3,7 @@
 Own models only (license-safe). Built with **Blender 5.3.0 Release Candidate** (`/opt/blender-5.3/blender`).
 
 ## Layout
-- `scripts/build_pieces.py` — headless generator (bevelled stylised voxels, AO bake, PBR)
+- `scripts/build_pieces.py` — headless generator (bevelled stylised voxels, AO bake, PBR); 11.0 polish: 4-segment bevels (about 114k vertices for the 24 pieces, 4.5 MB meshopt), Russia gunmetal metalness .82
 - `source/*.blend` — per-piece Blender sources (US/IR/RU/CN × p/n/b/q/k/r)
 - `export/` — raw glTF exports (gitignored; rebuildable)
 - `glb/*.glb` — meshopt-compressed (shipped, embedded via `tools/pack-blender-pieces.mjs` → `src/blender-pieces-data.mjs`)
@@ -41,3 +41,10 @@ done
 node tools/pack-blender-scene.mjs
 node build-game.mjs
 ```
+
+## 11.0: building through MCP (mcp-for-blender 2.2.x)
+Pieces 2.0 (per-nation finishes) and the richer board frame/corner were built in a live Blender 5.3.0
+session driven through the mcp-for-blender 2.2.9 MCP server (`execute_blender_code` tool → add-on on
+localhost:9876). Driver: `scratch/mcp/mcp_build.py` (`us,ir,ru,cn [pnbqkr]` or `scene build_board_frame,...`);
+Blender is started with `xvfb-run blender --python scratch/mcp/start_blender.py`. The headless commands above
+still produce identical output. gltf-transform CLI 4.5.1 (MIT) is installed outside the repo in /workspace/gltf-tools.

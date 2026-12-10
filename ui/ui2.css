@@ -1,0 +1,62 @@
+/* ===== 11.0 UI 2.0: menu motion, glass HUD, one icon weight, 720p-4K scaling ===== */
+:root{--ez2:cubic-bezier(.16,1,.3,1)}
+/* staggered cards on every category change (independent `translate` so hover transforms still work) */
+#menu.m4 .m4grp.on .mi{animation:ui2card .52s var(--ez2) backwards}
+#menu.m4 .m4grp.on .mi:nth-child(1){animation-delay:30ms}#menu.m4 .m4grp.on .mi:nth-child(2){animation-delay:75ms}
+#menu.m4 .m4grp.on .mi:nth-child(3){animation-delay:120ms}#menu.m4 .m4grp.on .mi:nth-child(4){animation-delay:165ms}
+#menu.m4 .m4grp.on .mi:nth-child(5){animation-delay:210ms}#menu.m4 .m4grp.on .mi:nth-child(6){animation-delay:255ms}
+#menu.m4 .m4grp.on .mi:nth-child(7){animation-delay:300ms}#menu.m4 .m4grp.on .mi:nth-child(n+8){animation-delay:345ms}
+@keyframes ui2card{from{opacity:0;translate:0 1.8vh;filter:blur(.4vh)}to{opacity:1;translate:0 0;filter:none}}
+/* sliding category indicator */
+#menu .m4cats{position:relative}
+#menu .ui2ind{position:absolute;bottom:-.6vh;left:0;width:0;height:.32vh;border-radius:.2vh;background:var(--acc);box-shadow:0 0 1.4vh var(--acc);pointer-events:none;opacity:0;transition:left .5s var(--ez2),width .5s var(--ez2),background .3s,opacity .3s}
+#menu .ui2ind.on{opacity:1}
+/* parallax layers */
+#menu .mlogo,#menu #mmain,#menu #mdeck,#menu #minfo{will-change:translate}
+/* one icon weight across menu and HUD */
+#menu .m4cat svg{stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
+/* ---- HUD 2.0: frosted glass panels ---- */
+#hud #hgrid .hg,#hud #turn,#hud #moves,#hud .cap,#matbar,#ui>*{-webkit-backdrop-filter:blur(1.1vh) saturate(1.3);backdrop-filter:blur(1.1vh) saturate(1.3)}
+#hud #hgrid .hg{border-radius:.8vh;border:1px solid rgba(255,255,255,.09);box-shadow:0 1.4vh 3.2vh rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.07)}
+#hud #hgrid .hg>.b:first-child{border-top-left-radius:.7vh;border-bottom-left-radius:.7vh}
+#hud #hgrid .hg>.b:last-child{border-top-right-radius:.7vh;border-bottom-right-radius:.7vh}
+#hud .b{background:linear-gradient(180deg,rgba(32,35,42,.62),rgba(10,11,14,.72))!important;transition:background .22s var(--ez2),color .22s var(--ez2),translate .22s var(--ez2),box-shadow .22s var(--ez2)!important}
+#hud .b:hover{translate:0 -.12vh;background:linear-gradient(180deg,rgba(64,56,36,.72),rgba(20,17,11,.8))!important;color:#fff!important}
+#hud .b:active{translate:0 .06vh}
+#hud #turn,#hud #moves,#hud .cap{border-radius:.8vh!important;background:linear-gradient(180deg,rgba(28,31,38,.6),rgba(9,10,13,.76))!important;border:1px solid rgba(255,255,255,.09)!important;box-shadow:0 1vh 2.6vh rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.06)}
+#hud #turn{border-left:3px solid var(--gold,#d8b36a)!important}
+#hud #turn.mine{animation:ui2turn 2.4s ease-in-out infinite}
+@keyframes ui2turn{50%{box-shadow:0 1vh 2.6vh rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.06),inset .6vh 0 1.6vh -1vh rgba(216,179,106,.55)}}
+#hud #moves{scrollbar-color:rgba(216,179,106,.5) transparent}
+#matbar{border-radius:.8vh}
+body.rmo #hud #turn.mine,body.rmo #menu.m4 .m4grp.on .mi{animation:none}
+body.rmo #menu .ui2ind,body.rmo #hud .b{transition:none!important}
+@media (prefers-reduced-motion:reduce){#hud #turn.mine,#menu.m4 .m4grp.on .mi{animation:none}#menu .ui2ind{transition:none}}
+/* 11.0 polish: move list as fixed three-column rows, captured-material rows with grouped counts */
+#moves .mr{display:grid!important;grid-template-columns:3.4vh 1fr 1fr;align-items:center;column-gap:.6vh;padding:.15vh .6vh;border-radius:.4vh;background:none!important}
+#moves .mr:nth-child(even){background:rgba(255,255,255,.035)!important}
+#moves .mr>i{text-align:right;color:rgba(214,180,106,.55);font-variant-numeric:tabular-nums;margin:0!important}
+#moves .mc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 .4vh;border-radius:.3vh;color:#e9e3d3}
+#moves .mc .mv{padding:0!important;background:none!important;box-shadow:none!important;color:inherit;cursor:pointer}
+#moves .mc.mcap{color:#f0b9a8}#moves .mc.mchk{color:#f3d27a}#moves .mc.mmate{color:#fff;font-weight:700}
+#moves .mc .mv.cur{outline:1px solid var(--gold,#d6b46a);outline-offset:1px}
+#moves .mr:last-child .mc:not(.nx):not(:empty):nth-last-child(1),#moves .mr:last-child .mc:not(.nx):not(:empty):has(+.nx){background:rgba(214,180,106,.22);box-shadow:inset 0 -1px 0 var(--gold,#d6b46a);color:#fff}
+#hud .cap .cn{font-weight:600;letter-spacing:.2em}
+#hud .cap .cg{font-style:normal;font-size:2vh;line-height:1;margin-left:.15vh;text-shadow:0 0 .4vh rgba(0,0,0,.8)}
+#hud .cap .cg sub{font:600 1vh var(--fu);vertical-align:baseline;margin-left:.1vh;color:#e8e2d4;letter-spacing:0}
+#hud .cap .adv{font-style:normal;font:700 1.2vh var(--fu);letter-spacing:.06em;color:#14100a;background:var(--gold,#d6b46a);padding:.15vh .5vh;border-radius:.3vh;margin-left:.5vh}
+/* 11.0 polish: main menu text floors at 720p-800p (the vh-based sizes fell to 7-9 px) */
+@media (max-height:820px){
+#menu .mlogo .kick{font-size:11px!important}
+#menu .m4cats .cnt,#menu .m4cats em{font-size:9.5px!important}#menu .m4cats small{font-size:10px!important;letter-spacing:.01em!important}
+#menu .m4grp em,#menu .m4grp .pill,#mdyn{font-size:9.5px!important}#menu .m4grp small.m4d{font-size:11.5px!important;line-height:1.35!important}
+#minfo .roster>div{font-size:10px!important}#minfo .roster small{font-size:9px!important}
+#mprompts span{font-size:10.5px!important}#mprompts .kc{font-size:10px!important}#menu .mbar .ver{font-size:10px!important}
+#mdcmd small{font-size:9.5px!important}#mdcmd em{font-size:10.5px!important}
+#mdnews .mdk span,#mdnews .mdk b,#mdnews .mdf span,#mdnews .mdf em{font-size:9.5px!important}#mdnews ul li{font-size:11px!important}
+#menu .m4fac span,#menu .m4fac button{font-size:9.5px!important}#menu .m4tick b,#menu .m4tick div{font-size:10.5px!important}
+#menu .crumb span,#menu .crumb i,#menu .crumb b{font-size:10.5px!important}#menu .pfoot .pnote{font-size:10.5px!important}
+#menu .mpc span small{font-size:9.5px!important}#menu .ab2 dt{font-size:10px!important}#thgrid .b span{font-size:9px!important}
+/* pause menu lists every item in one column: keep the New pills compact so Quit stays above the footer */
+#menu.paused .m4grp .pill,#menu.paused #mdyn{font-size:8px!important;line-height:1!important;padding-top:0!important;padding-bottom:0!important}
+}

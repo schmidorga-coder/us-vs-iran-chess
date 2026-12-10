@@ -239,6 +239,15 @@ def build_board_frame():
     parts.append(add_cube("gold", (0, -0.72, 0.72), (8.3, 0.08, 0.05), accent))
     # outer accent rail
     parts.append(add_cube("rail", (0, 0.85, 0.72), (11.6, 0.18, 0.12), accent))
+    # 11.0 richer frame: a wider skirt at the foot, a stepped outer moulding,
+    # an inner bead along the squares and a row of raised marquetry panels on top
+    parts.append(add_cube("skirt", (0, 0.06, 0.06), (11.6, 1.98, 0.12), wood))
+    parts.append(add_cube("mould", (0, 0.70, 0.66), (11.6, 0.22, 0.12), wood))
+    parts.append(add_cube("bead", (0, -0.84, 0.70), (8.3, 0.10, 0.06), accent))
+    for i in range(7):
+        x = (i - 3) * 1.22
+        parts.append(add_cube(f"panel{i}", (x, 0.02, 0.715), (1.0, 0.82, 0.03), wood))
+        parts.append(add_cube(f"stud{i}", (x + 0.61, 0.02, 0.715), (0.08, 0.08, 0.05), accent))
     return finish(parts, "board_frame", bevel_w=0.025)
 
 
@@ -256,6 +265,10 @@ def build_board_corner():
     parts = [
         add_cube("c", (0, 0, 0.35), (1.8, 1.8, 0.7), wood),
         add_cube("g", (0, 0, 0.72), (1.5, 1.5, 0.08), gold),
+        # 11.0: skirt plus a stepped boss
+        add_cube("sk", (0, 0, 0.06), (1.98, 1.98, 0.12), wood),
+        add_cube("b1", (0, 0, 0.78), (1.0, 1.0, 0.06), wood),
+        add_cube("b2", (0, 0, 0.83), (0.55, 0.55, 0.05), gold),
     ]
     return finish(parts, "board_corner", bevel_w=0.03)
 

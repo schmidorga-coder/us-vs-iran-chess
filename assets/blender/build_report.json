@@ -1,218 +1,218 @@
 [
-  {
-    "name": "us_p",
-    "nation": "us",
-    "type": "p",
-    "neck": 0.9,
-    "verts": 1456,
-    "faces": 2808,
-    "bytes_raw": 307624
-  },
-  {
-    "name": "us_n",
-    "nation": "us",
-    "type": "n",
-    "neck": 0.99,
-    "verts": 1232,
-    "faces": 2376,
-    "bytes_raw": 262864
-  },
-  {
-    "name": "us_b",
-    "nation": "us",
-    "type": "b",
-    "neck": 0.95,
-    "verts": 1456,
-    "faces": 2808,
-    "bytes_raw": 307624
-  },
-  {
-    "name": "us_q",
-    "nation": "us",
-    "type": "q",
-    "neck": 1.02,
-    "verts": 1400,
-    "faces": 2700,
-    "bytes_raw": 297156
-  },
-  {
-    "name": "us_k",
-    "nation": "us",
-    "type": "k",
-    "neck": 1.05,
-    "verts": 1456,
-    "faces": 2808,
-    "bytes_raw": 308448
-  },
-  {
-    "name": "us_r",
-    "nation": "us",
-    "type": "r",
-    "neck": 0.0,
-    "verts": 1512,
-    "faces": 2916,
-    "bytes_raw": 317204
-  },
-  {
-    "name": "ir_p",
-    "nation": "ir",
-    "type": "p",
-    "neck": 0.9,
-    "verts": 1456,
-    "faces": 2808,
-    "bytes_raw": 307188
-  },
-  {
-    "name": "ir_n",
-    "nation": "ir",
-    "type": "n",
-    "neck": 0.99,
-    "verts": 1232,
-    "faces": 2376,
-    "bytes_raw": 263288
-  },
-  {
-    "name": "ir_b",
-    "nation": "ir",
-    "type": "b",
-    "neck": 0.95,
-    "verts": 1456,
-    "faces": 2808,
-    "bytes_raw": 307188
-  },
-  {
-    "name": "ir_q",
-    "nation": "ir",
-    "type": "q",
-    "neck": 1.02,
-    "verts": 1400,
-    "faces": 2700,
-    "bytes_raw": 297476
-  },
-  {
-    "name": "ir_k",
-    "nation": "ir",
-    "type": "k",
-    "neck": 1.05,
-    "verts": 1456,
-    "faces": 2808,
-    "bytes_raw": 308324
-  },
-  {
-    "name": "ir_r",
-    "nation": "ir",
-    "type": "r",
-    "neck": 0.0,
-    "verts": 1456,
-    "faces": 2808,
-    "bytes_raw": 305340
-  },
-  {
-    "name": "ru_p",
-    "nation": "ru",
-    "type": "p",
-    "neck": 0.9,
-    "verts": 1456,
-    "faces": 2808,
-    "bytes_raw": 309348
-  },
-  {
-    "name": "ru_n",
-    "nation": "ru",
-    "type": "n",
-    "neck": 0.99,
-    "verts": 1232,
-    "faces": 2376,
-    "bytes_raw": 262692
-  },
-  {
-    "name": "ru_b",
-    "nation": "ru",
-    "type": "b",
-    "neck": 0.95,
-    "verts": 1456,
-    "faces": 2808,
-    "bytes_raw": 309348
-  },
-  {
-    "name": "ru_q",
-    "nation": "ru",
-    "type": "q",
-    "neck": 1.02,
-    "verts": 1400,
-    "faces": 2700,
-    "bytes_raw": 297692
-  },
-  {
-    "name": "ru_k",
-    "nation": "ru",
-    "type": "k",
-    "neck": 1.05,
-    "verts": 1456,
-    "faces": 2808,
-    "bytes_raw": 309064
-  },
-  {
-    "name": "ru_r",
-    "nation": "ru",
-    "type": "r",
-    "neck": 0.0,
-    "verts": 1456,
-    "faces": 2808,
-    "bytes_raw": 304788
-  },
-  {
-    "name": "cn_p",
-    "nation": "cn",
-    "type": "p",
-    "neck": 0.9,
-    "verts": 1456,
-    "faces": 2808,
-    "bytes_raw": 308400
-  },
-  {
-    "name": "cn_n",
-    "nation": "cn",
-    "type": "n",
-    "neck": 0.99,
-    "verts": 1232,
-    "faces": 2376,
-    "bytes_raw": 262916
-  },
-  {
-    "name": "cn_b",
-    "nation": "cn",
-    "type": "b",
-    "neck": 0.95,
-    "verts": 1456,
-    "faces": 2808,
-    "bytes_raw": 308400
-  },
-  {
-    "name": "cn_q",
-    "nation": "cn",
-    "type": "q",
-    "neck": 1.02,
-    "verts": 1400,
-    "faces": 2700,
-    "bytes_raw": 297364
-  },
-  {
-    "name": "cn_k",
-    "nation": "cn",
-    "type": "k",
-    "neck": 1.05,
-    "verts": 1456,
-    "faces": 2808,
-    "bytes_raw": 308176
-  },
-  {
-    "name": "cn_r",
-    "nation": "cn",
-    "type": "r",
-    "neck": 0.0,
-    "verts": 1456,
-    "faces": 2808,
-    "bytes_raw": 305084
-  }
+ {
+  "name": "us_p",
+  "nation": "us",
+  "type": "p",
+  "neck": 0.9,
+  "verts": 4864,
+  "faces": 9600,
+  "bytes_raw": 1094072
+ },
+ {
+  "name": "us_n",
+  "nation": "us",
+  "type": "n",
+  "neck": 0.99,
+  "verts": 4256,
+  "faces": 8400,
+  "bytes_raw": 962164
+ },
+ {
+  "name": "us_b",
+  "nation": "us",
+  "type": "b",
+  "neck": 0.95,
+  "verts": 4864,
+  "faces": 9600,
+  "bytes_raw": 1094072
+ },
+ {
+  "name": "us_q",
+  "nation": "us",
+  "type": "q",
+  "neck": 1.02,
+  "verts": 4712,
+  "faces": 9300,
+  "bytes_raw": 1062192
+ },
+ {
+  "name": "us_k",
+  "nation": "us",
+  "type": "k",
+  "neck": 1.05,
+  "verts": 4864,
+  "faces": 9600,
+  "bytes_raw": 1094472
+ },
+ {
+  "name": "us_r",
+  "nation": "us",
+  "type": "r",
+  "neck": 0.0,
+  "verts": 5016,
+  "faces": 9900,
+  "bytes_raw": 1130248
+ },
+ {
+  "name": "ir_p",
+  "nation": "ir",
+  "type": "p",
+  "neck": 0.9,
+  "verts": 4864,
+  "faces": 9600,
+  "bytes_raw": 1094620
+ },
+ {
+  "name": "ir_n",
+  "nation": "ir",
+  "type": "n",
+  "neck": 0.99,
+  "verts": 4256,
+  "faces": 8400,
+  "bytes_raw": 962044
+ },
+ {
+  "name": "ir_b",
+  "nation": "ir",
+  "type": "b",
+  "neck": 0.95,
+  "verts": 4864,
+  "faces": 9600,
+  "bytes_raw": 1094620
+ },
+ {
+  "name": "ir_q",
+  "nation": "ir",
+  "type": "q",
+  "neck": 1.02,
+  "verts": 4712,
+  "faces": 9300,
+  "bytes_raw": 1062436
+ },
+ {
+  "name": "ir_k",
+  "nation": "ir",
+  "type": "k",
+  "neck": 1.05,
+  "verts": 4864,
+  "faces": 9600,
+  "bytes_raw": 1094832
+ },
+ {
+  "name": "ir_r",
+  "nation": "ir",
+  "type": "r",
+  "neck": 0.0,
+  "verts": 4864,
+  "faces": 9600,
+  "bytes_raw": 1098112
+ },
+ {
+  "name": "ru_p",
+  "nation": "ru",
+  "type": "p",
+  "neck": 0.9,
+  "verts": 4864,
+  "faces": 9600,
+  "bytes_raw": 1095012
+ },
+ {
+  "name": "ru_n",
+  "nation": "ru",
+  "type": "n",
+  "neck": 0.99,
+  "verts": 4256,
+  "faces": 8400,
+  "bytes_raw": 961920
+ },
+ {
+  "name": "ru_b",
+  "nation": "ru",
+  "type": "b",
+  "neck": 0.95,
+  "verts": 4864,
+  "faces": 9600,
+  "bytes_raw": 1095012
+ },
+ {
+  "name": "ru_q",
+  "nation": "ru",
+  "type": "q",
+  "neck": 1.02,
+  "verts": 4712,
+  "faces": 9300,
+  "bytes_raw": 1061768
+ },
+ {
+  "name": "ru_k",
+  "nation": "ru",
+  "type": "k",
+  "neck": 1.05,
+  "verts": 4864,
+  "faces": 9600,
+  "bytes_raw": 1093968
+ },
+ {
+  "name": "ru_r",
+  "nation": "ru",
+  "type": "r",
+  "neck": 0.0,
+  "verts": 4864,
+  "faces": 9600,
+  "bytes_raw": 1094912
+ },
+ {
+  "name": "cn_p",
+  "nation": "cn",
+  "type": "p",
+  "neck": 0.9,
+  "verts": 4864,
+  "faces": 9600,
+  "bytes_raw": 1095904
+ },
+ {
+  "name": "cn_n",
+  "nation": "cn",
+  "type": "n",
+  "neck": 0.99,
+  "verts": 4256,
+  "faces": 8400,
+  "bytes_raw": 962864
+ },
+ {
+  "name": "cn_b",
+  "nation": "cn",
+  "type": "b",
+  "neck": 0.95,
+  "verts": 4864,
+  "faces": 9600,
+  "bytes_raw": 1095904
+ },
+ {
+  "name": "cn_q",
+  "nation": "cn",
+  "type": "q",
+  "neck": 1.02,
+  "verts": 4712,
+  "faces": 9300,
+  "bytes_raw": 1062880
+ },
+ {
+  "name": "cn_k",
+  "nation": "cn",
+  "type": "k",
+  "neck": 1.05,
+  "verts": 4864,
+  "faces": 9600,
+  "bytes_raw": 1094520
+ },
+ {
+  "name": "cn_r",
+  "nation": "cn",
+  "type": "r",
+  "neck": 0.0,
+  "verts": 4864,
+  "faces": 9600,
+  "bytes_raw": 1094800
+ }
 ]
