@@ -6,7 +6,7 @@ const errs=[];p.on('pageerror',e=>errs.push(e.message));const s=ms=>p.waitForTim
 await p.goto('file://'+process.cwd()+'/'+(process.env.GAME||'game.html')+'#menu');await p.waitForFunction(()=>window.__ready,null,{timeout:180000});await p.mouse.click(5,5);await s(1500);
 await E(()=>{localStorage.removeItem('usir.openlab');__dbg.setOpt('cine',false);__dbg.setOpt('cmd',false);});
 await (await p.evaluate(i=>window.__m4r&&__m4r(i),'mbacad'),p).click('#mbacad');await s(1200);
-ok(await p.locator('#macad .actabs button').count()===3,'Academy has three tabs');
+ok(await p.locator('#macad .actabs button').count()===5,'Academy has five tabs (12.0 adds Tactics and Mistakes)');
 await p.click('#macad .actabs [data-act="open"]');await s(500);
 const L=await E(()=>({n:document.querySelectorAll('#aclist .aco').length,cats:[...document.querySelectorAll('#aclist .acc b')].map(x=>x.textContent),h:document.querySelector('#acbrief h3')?.textContent,line:document.querySelector('#acbrief .olline')?.textContent,btn:[!!document.getElementById('olstudy'),!!document.getElementById('acgo')],mini:!!document.querySelector('#acbrief .mini')}));
 ok(L.n===12&&L.cats.join()==='As White,As Black','12 lines in White and Black groups '+JSON.stringify(L.cats));

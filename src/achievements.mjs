@@ -1,7 +1,7 @@
 // Achievements & career stats. Pure logic + localStorage persistence; game.js feeds events.
 export const KEY='usir.ach';
 const LS=()=>{try{return globalThis.localStorage||null;}catch(e){return null;}};
-const SETS=['themes','facs','modes','a11y','diffWins','pows'];
+const SETS=['themes','facs','modes','a11y','diffWins','pows','styles','tacth'];
 export function blank(){return {c:{},best:{fast:0,long:0},sets:Object.fromEntries(SETS.map(k=>[k,[]])),u:{},hist:[],since:Date.now()};}
 export function load(){const s=LS();let o=null;try{o=JSON.parse(s&&s.getItem(KEY)||'null');}catch(e){}const b=blank();if(!o||typeof o!=='object')return b;
  return {c:{...(o.c||{})},best:{...b.best,...(o.best||{})},sets:Object.fromEntries(SETS.map(k=>[k,Array.isArray(o.sets&&o.sets[k])?o.sets[k]:[]])),u:{...(o.u||{})},hist:Array.isArray(o.hist)?o.hist.slice(-60):[],since:+o.since||b.since};}
@@ -76,6 +76,19 @@ export const ACH=[
  {id:'ed',cat:'create',name:'Architect',desc:'Save a map in the editor.',goal:1,val:C('mapsSaved'),pts:10},
  {id:'mod',cat:'create',name:'Modder',desc:'Import a map or mod pack.',goal:1,val:C('imports'),pts:10},
  {id:'clan',cat:'create',name:'Band of Brothers',desc:'Found or join a clan.',goal:1,val:C('clan'),pts:10},
+ // 12.0 Battle Plans
+ {id:'sty5',cat:'mastery',name:'Know Your Enemy',desc:'Beat every AI personality: Aggressive, Fortress, Positional, Gambler and Trickster.',goal:5,val:L('styles'),pts:30},
+ {id:'tac25',cat:'mastery',name:'Puzzle Cadet',desc:'Solve 25 Tactics Pack puzzles without a hint.',goal:25,val:C('tacOk'),pts:10},
+ {id:'tac100',cat:'mastery',name:'Puzzle Marshal',desc:'Solve 100 Tactics Pack puzzles without a hint.',goal:100,val:C('tacOk'),pts:30},
+ {id:'tac1500',cat:'mastery',name:'Tactician',desc:'Reach a puzzle rating of 1500.',goal:1500,val:C('tacPeak'),pts:30},
+ {id:'tacstr',cat:'mastery',name:'Hot Hand',desc:'Solve 10 puzzles in a row without a hint or a miss.',goal:10,val:C('tacBest'),pts:20},
+ {id:'tacth6',cat:'mastery',name:'Well Rounded',desc:'Solve puzzles in 6 different themes.',goal:6,val:L('tacth'),pts:15},
+ {id:'md25',cat:'mastery',name:'Learning Curve',desc:'Get 25 Mistake Deck answers right.',goal:25,val:C('mdOk'),pts:20},
+ {id:'mdmast',cat:'mastery',name:'Burned Into Memory',desc:'Master a Mistake Deck card by getting it right five times in a row.',goal:1,val:C('mdMast'),pts:20},
+ {id:'adapt1500',cat:'mastery',name:'Evenly Matched',desc:'Reach a Match my level rating of 1500.',goal:1500,val:C('adPeak'),pts:30},
+ {id:'tkwin',cat:'modes',name:'Second Chance',desc:'Win a game you started with Take Command.',goal:1,val:C('tkWins'),pts:15},
+ {id:'blast1',cat:'modes',name:'Collateral Damage',desc:'Win a Blast Radius game.',goal:1,val:C('blastWins'),pts:15},
+ {id:'race1',cat:'modes',name:'Border Crossing',desc:'Win a Race to the Border game.',goal:1,val:C('raceWins'),pts:15},
  // secret
  {id:'owl',cat:'secret',hidden:true,name:'Night Shift',desc:'Finish a match between midnight and 5 am.',goal:1,val:C('night'),pts:10},
  {id:'pacifist',cat:'secret',hidden:true,name:'Pacifist',desc:'Win while capturing 3 pieces or fewer.',goal:1,val:C('pacifist'),pts:25},

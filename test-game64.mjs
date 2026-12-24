@@ -15,7 +15,7 @@ await p.goto('file://'+process.cwd()+'/'+(process.env.GAME||'game.html')+'#menu'
 await E(()=>{localStorage.removeItem('usir.variants');localStorage.removeItem('vcs.save');__dbg.setOpt('cine',false);__dbg.setOpt('cmd',false);});await s(300);
 await (await p.evaluate(i=>window.__m4r&&__m4r(i),'mplay'),p).click('#mplay');await s(1200);
 let R=await E(()=>({n:document.querySelectorAll('#rulesrow .b').length,on:document.querySelector('#rulesrow .b.on')?.dataset.v,note:document.getElementById('rulesnote')?.textContent}));
-ok(R.n===7&&R.on==='std'&&/STANDARD/.test(R.note),'start card has a RULES row with seven rule sets, Standard selected '+JSON.stringify(R));
+ok(R.n===9&&R.on==='std'&&/STANDARD/.test(R.note),'start card has a RULES row with nine rule sets, Standard selected '+JSON.stringify(R));
 await p.click('#rulesrow .b[data-v="koth"]');await s(300);
 R=await E(()=>({on:document.querySelector('#rulesrow .b.on')?.dataset.v,note:document.getElementById('rulesnote').textContent,lock:document.getElementById('oddsrow').classList.contains('vlock')}));
 ok(R.on==='koth'&&/KING OF THE HILL/.test(R.note)&&/d4 e4 d5 e5/.test(R.note)&&!R.lock,'King of the Hill selected with its briefing '+R.note);

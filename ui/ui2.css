@@ -60,3 +60,7 @@ body.rmo #menu .ui2ind,body.rmo #hud .b{transition:none!important}
 /* pause menu lists every item in one column: keep the New pills compact so Quit stays above the footer */
 #menu.paused .m4grp .pill,#menu.paused #mdyn{font-size:8px!important;line-height:1!important;padding-top:0!important;padding-bottom:0!important}
 }
+
+/* 12.0 Commander Personalities: style tag in the deployment briefing and gauntlet call line */
+#ngvs dd small.sty,.bf dd small.sty{display:block;opacity:.62;font-size:.82em;letter-spacing:.04em;margin-top:1px}
+.gtcall b.gtsty{color:var(--gold,#e8c890);letter-spacing:.08em;font-weight:700}

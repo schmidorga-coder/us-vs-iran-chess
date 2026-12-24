@@ -14,6 +14,7 @@ The project's own code and assets are licensed under **GPL-3.0-or-later** (see `
 | Commander and story voice lines | – | see "Voices" | pre-rendered offline, embedded as Opus |
 | 3D models, boards, props, commanders, HQ, scenery | – | GPL-3.0-or-later (own work) | authored in Blender 5.3 from the scripts in `assets/blender/scripts/` |
 | Music, sound effects, flags, emblems | – | GPL-3.0-or-later (own work) | synthesised at runtime with the Web Audio API and drawn procedurally; no audio samples or flag image files are bundled |
+| [Lichess puzzle database](https://database.lichess.org/#puzzles) (274 puzzles in `src/tactics-pack.mjs`, Lichess puzzle ids kept) | – | CC0 1.0 (public domain dedication) | Tactics Pack in the Academy; no attribution required, credited anyway |
 
 ## Stockfish and the GPL
 Stockfish is free software under the GNU General Public License v3. The game ships Stockfish 10 as an asm.js build of **stockfish.js** inside the same `game.html`, so the whole distributed work is released under GPL-3.0-or-later.

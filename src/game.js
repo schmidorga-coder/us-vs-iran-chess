@@ -44,13 +44,13 @@ import * as I18N from './i18n.mjs';
 import * as UPD from './updater.mjs';
 import {COOP_OPS,seatFor as coopSeat,progress as coopProg,record as coopRec} from './coop.mjs';
 import {Chess as ChessBase} from 'chess.js';
-import * as AB from './analysis.mjs';import * as MG from './classics.mjs';import * as VIS from './vision.mjs';import * as MEM from './memory.mjs';import * as ACAD from './academy.mjs';import * as OLB from './openlab.mjs';import * as ORD from './orders.mjs';import * as GA from './gauntlet.mjs';import * as VR from './variants.mjs';import * as RUSH from './rush.mjs';import * as TECH from './tech.mjs';import * as TAC from './tactics.mjs';
+import * as PER from './persona.mjs';import TPACK from './tactics-pack.mjs';import * as TP from './tacpack.mjs';import * as MDK from './mdeck.mjs';import * as VC from './vchess.mjs';import * as HUM from './human.mjs';import * as ADP from './adapt.mjs';import * as AB from './analysis.mjs';import * as MG from './classics.mjs';import * as VIS from './vision.mjs';import * as MEM from './memory.mjs';import * as ACAD from './academy.mjs';import * as OLB from './openlab.mjs';import * as ORD from './orders.mjs';import * as GA from './gauntlet.mjs';import * as VR from './variants.mjs';import * as RUSH from './rush.mjs';import * as TECH from './tech.mjs';import * as TAC from './tactics.mjs';
 // first launch: pick a graphics preset from the GPU (software renderers -> Low, integrated -> Medium, RX 5700 XT class and up -> Ultra)
 function gpuPreset(gl){try{const x=gl.getExtension('WEBGL_debug_renderer_info');const r=(x?gl.getParameter(x.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER))+'';
  if(/swiftshader|llvmpipe|software|basic render/i.test(r))return['low',r];if(/intel|uhd|iris|mali|adreno|apple m1|vega \d+ graphics|radeon\(tm\) graphics/i.test(r))return['med',r];
  if(/rx ?(5[6-9]|6[0-9]|7[0-9]|9[0-9])\d\d|rtx ?[2-9]\d|radeon pro|arc a7/i.test(r))return['ultra',r];return['high',r];}catch(e){return['high','?'];}}
 const flagMats={};
-const SETDEF0={theme:'desert',q:'med',speed:1,coords:true,sound:true,cine:false,grain:true,bars:true,lvl:1,pk:null,cmd:true,carry:true,talk:true,self:'hands',vol:.8,music:.7,sfx:1,voice:.7,ui:1,shadows:true,res:1,fov:38,orbit:1,cineDef:false,wx:'auto',tod:'theme',rumble:true,padpr:'auto',deck:'auto',cuts:true,flash:'full',tc:'off',battle:false,abil:false,lang:(navigator.language||'en').toLowerCase().startsWith('de')?'de':'en',cloud:true,gfx:'high',pieceArt:'blender',sceneArt:'blender',cmdArt:'blender',worldArt:'blender',hqArt:'blender',...PRESETS.high};const SETUSR0=(()=>{try{return JSON.parse(localStorage.getItem('vcs.settings')||'{}')||{}}catch(e){return{}}})();const SET=Object.assign({},SETDEF0,SETUSR0);
+const SETDEF0={aiStyle:'auto',adaptAI:false,theme:'desert',q:'med',speed:1,coords:true,sound:true,cine:false,grain:true,bars:true,lvl:1,pk:null,cmd:true,carry:true,talk:true,self:'hands',vol:.8,music:.7,sfx:1,voice:.7,ui:1,shadows:true,res:1,fov:38,orbit:1,cineDef:false,wx:'auto',tod:'theme',rumble:true,padpr:'auto',deck:'auto',cuts:true,flash:'full',tc:'off',battle:false,abil:false,lang:(navigator.language||'en').toLowerCase().startsWith('de')?'de':'en',cloud:true,gfx:'high',pieceArt:'blender',sceneArt:'blender',cmdArt:'blender',worldArt:'blender',hqArt:'blender',...PRESETS.high};const SETUSR0=(()=>{try{return JSON.parse(localStorage.getItem('vcs.settings')||'{}')||{}}catch(e){return{}}})();const SET=Object.assign({},SETDEF0,SETUSR0);
 let CMD=null,slamT=-9;
 const saveSet=()=>{try{localStorage.setItem('vcs.settings',JSON.stringify(SET));}catch(e){}};
 let coordMeshes=[];
@@ -347,10 +347,10 @@ let COOP=null,coopNext=null,coopFx={},COOPSP=null,COOPH=null;let SEG=[];let STB=
 let SLOW=[];const rate=t=>{for(const [a,b,r] of SLOW)if(t>a&&t<b)return r;return 1;};
 
 // ---------- 1v1 engine: Stockfish 10 (asm.js) in a blob worker, JS alpha-beta fallback ----------
-let eng=null,engCb=null,inflight=0,skip=0,engMate=null;window.__engine='js';
+let eng=null,engCb=null,inflight=0,skip=0,engMate=null,engPV=null;window.__engine='js';
 try{const u=URL.createObjectURL(new Blob([SFSRC],{type:'text/javascript'}));eng=new Worker(u);
  eng.onmessage=e=>{const l=String(e.data);if(l==='uciok')window.__engine='stockfish';
-  const m=l.match(/score mate (-?\d+)/);if(m)engMate=+m[1];else if(/ score cp /.test(l))engMate=null;
+  if(engPV){const pi=PER.parseInfo(l);if(pi&&(!engPV[pi.k]||pi.depth>=engPV[pi.k].depth))engPV[pi.k]=pi;}if(/ multipv [2-9]/.test(l))return;const m=l.match(/score mate (-?\d+)/);if(m)engMate=+m[1];else if(/ score cp /.test(l))engMate=null;
   if(l.startsWith('bestmove')){inflight--;if(skip>0){skip--;return;}const cb=engCb;engCb=null;cb&&cb(l.split(' ')[1]);}};
  eng.onerror=e=>{e.preventDefault&&e.preventDefault();eng=null;window.__engine='js';const cb=engCb;engCb=null;cb&&cb(jsBest(LEVELS[lvl]));};
  eng.postMessage('uci');eng.postMessage('setoption name Hash value 32');eng.postMessage('isready');}catch(e){eng=null;}
@@ -362,11 +362,18 @@ function askAI(){const id=++req,L=LEVELS[lvl],t0=performance.now();if(cmdOn())CM
  const done=uci=>{if(id!==req||over||!uci||uci==='(none)')return;if(uci[0]!=='*'&&G instanceof WarChess&&!G.moves({verbose:true}).some(m=>m.from===uci.slice(0,2)&&m.to===uci.slice(2,4)&&!m.special)){if(!uci.startsWith('*'))uci=jsBest(L);}const go=()=>{if(id!==req||over)return;if(busy||performance.now()-t0<450)return setTimeout(go,50);
    if(engMate!==null&&Math.abs(engMate)<=3)mateNear=true;if(uci[0]==='*')uci=uci.slice(1);applyMove({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]},false);};go();};
  if(G instanceof WarChess){const b=bestSpecial(G);if(b&&b.gain>=2)return done('*'+b.m.from+b.m.to);}
- if(L.rand&&Math.random()<L.rand){const ms=G.moves({verbose:true}),m=ms[Math.random()*ms.length|0];return done(m.from+m.to+(m.promotion||''));}
- if(eng){engMate=null;engCb=done;inflight++;eng.postMessage('setoption name Skill Level value '+L.skill);eng.postMessage('position fen '+G.fen());eng.postMessage(`go depth ${L.depth} movetime ${L.ms}`);
-  setTimeout(()=>{if(engCb===done){engCb=null;done(jsBest(L));}},L.ms+15000);}
+ if(L.rand&&!(G instanceof WarChess)&&Math.random()<HUM.errorRate(L.rand,G)){const h=HUM.humanMistake(G,Math.random,{sloppy:Math.min(.9,L.rand*1.6)});if(h){window.__persona={style:aiStyle(),engine:null,picked:h.uci,why:'human',kind:h.kind};window.__humErr=(window.__humErr||0)+1;return done(h.uci);}}
+ if(eng){engMate=null;const sty=aiStyle(),mpv=sty==='balanced'?1:4;window.__persona={style:sty,why:'pending'};
+  const fen0=G.fen(),cbx=u=>{let x=u;const pv=engPV;engPV=null;if(pv&&u&&u!=='(none)'&&G.fen()===fen0){try{const r=PER.pick(G,sty,Object.values(pv),u,lvl);x=r.uci||u;window.__persona={style:sty,engine:u,picked:x,why:r.why,cands:Object.values(pv).map(c=>c.uci+':'+c.cp).join(' ')};}catch(e){console.warn('persona',e);}}else window.__persona={style:sty,engine:u,picked:u,why:'engine'};done(x);};
+  engCb=cbx;inflight++;eng.postMessage('setoption name Skill Level value '+L.skill);eng.postMessage('setoption name MultiPV value '+mpv);engPV=mpv>1?{}:null;eng.postMessage('position fen '+G.fen());eng.postMessage(`go depth ${L.depth} movetime ${L.ms}`);
+  setTimeout(()=>{if(engCb===cbx){engCb=null;engPV=null;done(jsBest(L));}},L.ms+15000);}
  else setTimeout(()=>done(jsBest(L)),30);}
 
+// 12.0 Commander Personalities: which play style the 1v1 AI uses right now (Balanced = plain engine move)
+function aiStyle(){try{if(MODE!=='duel'||NET||G instanceof WarChess)return 'balanced';if(typeof VAR!=='undefined'&&VAR&&VAR.id!=='std')return 'balanced';
+ const foe=fac[you==='w'?'b':'w'];if(typeof GT!=='undefined'&&GT&&GT.r)return PER.NATION[GT.r.f]||'balanced';return PER.resolve(SET.aiStyle||'auto',foe);}catch(e){return 'balanced';}}
+// 12.0 Match my level: an adaptive duel AI whose engine settings follow your own rating (src/adapt.mjs)
+let ADQ=false,ADG=null;const lvName=()=>ADG?'ADAPTIVE '+ADG.elo:LEVELS[lvl].name;
 // ---------- 2v2 engine: team-aware alpha-beta (src/four.js) in its own blob worker ----------
 let w4=null,w4id=0,w4cb=null,w4busy=false;
 function makeW4(){try{if(w4)w4.terminate();w4=new Worker(URL.createObjectURL(new Blob([FOURSRC],{type:'text/javascript'})));w4busy=false;
@@ -595,7 +602,7 @@ function updHUD(){$('bsound').classList.toggle('on',soundOn);$('bcine').classLis
   const cap={w:[],b:[]};for(const m of fullHv())if(m.captured)cap[m.color].push(m.captured);
   const sc=a=>a.reduce((s,t)=>s+VAL[t],0),dw=sc(cap.w)-sc(cap.b);
   $('capw').innerHTML=capRow(SN.w,cap.w,dw,FCOL[fac.b]);$('capb').innerHTML=capRow(SN.b,cap.b,-dw,FCOL[fac.w]);
-  $('turn').textContent=over?'GAME OVER':(G.turn()===you?'YOUR MOVE':`${LEVELS[lvl].name} IS THINKING…`)+' · '+SN[you]+' vs '+SN[you==='w'?'b':'w'];return;}
+  $('turn').textContent=over?'GAME OVER':(G.turn()===you?'YOUR MOVE':(()=>{const st=aiStyle();return st==='balanced'?`${lvName()} IS THINKING…`:`${lvName()} (${PER.STYLES[st].name.toUpperCase()}) IS THINKING…`;})())+' · '+SN[you]+' vs '+SN[you==='w'?'b':'w'];return;}
  $('seats').innerHTML=[0,2,1,3].map(s=>`<div class="seat${!over&&turn4===s?' on':''}" style="border-color:${FCOL[fac4[s]]}"><b style="color:${FCOL[fac4[s]]}">${FN[fac4[s]]}</b> · ${ROLE[s]} · ${SEATN[s]}${F4.inCheck(B4,s)?' · CHECK':''}</div>`).join('');
  let s='';for(let i=0;i<moves4.length;i+=4){s+=`<div><i>${i/4+1}.</i>`+moves4.slice(i,i+4).map((m,j)=>`<span class="mv" data-i="${i+j}" style="color:${FCOL[fac4[m.s]]}">${m.san}</span>`).join(' ')+'</div>';}ml.innerHTML=s||'<div><i>—</i></div>';ml.scrollTop=1e6;
  const cap=[[],[]];for(const m of moves4)if(m.cap)cap[F4.TEAM[m.s]].push(m.cap);const sc=a=>a.reduce((s,t)=>s+VAL[t],0),d=sc(cap[0])-sc(cap[1]);
@@ -630,7 +637,7 @@ document.querySelectorAll('[data-lvl]').forEach(b=>b.addEventListener('click',()
 $('begin').addEventListener('click',()=>{startAudio();campOp=null;NET=null;netClose();
  if(PK.mode==='team')return newTeam([PK.t0,PK.t1,PK.t2,PK.t3]);
  let y=PK.dy==='rnd'?rndF(PK.de==='rnd'?null:PK.de):PK.dy,e=PK.de==='rnd'?rndF(y):PK.de;if(e===y)e=rndF(y);
- const c=PK.dc==='r'?(Math.random()<.5?'w':'b'):PK.dc;newGame(c,oddsFen(c),y,e);});
+ const c=PK.dc==='r'?(Math.random()<.5?'w':'b'):PK.dc;ADQ=true;newGame(c,oddsFen(c),y,e);});
 function enterMode(m){if(MODE!==m||!boardGrp){MODE=m;applyTheme(TH.id,false);}controls.maxDistance=m==='team'?44:32;}
 function begin(){startEl.classList.remove('live');startEl.style.opacity=0;hideEnd();$('hud').style.opacity=1;ui.style.opacity=1;controls.autoRotate=false;homeCam();chEl.textContent='';updChapter(true);}
 function prewarm(){if(!renderer||!scene||started)return;const rt=new THREE.WebGLRenderTarget(64,36,{depthBuffer:true});const jobs=[];
@@ -778,7 +785,7 @@ bind('bpgn',()=>{if(MODE!=='duel')return;G.setHeader?.('Event','Voxel Chess Simu
 let hintMv=null,hintKey=0;function showHint(from,to){hintMv={from,to};sel=from;drawHL();setStatus(`HINT · ${String(from).toUpperCase()} → ${String(to).toUpperCase()}`);}
 bind('bhint',()=>{if(!started||over||!myTurn()||busy)return;if(PZ&&PZ.tw.nohint){setStatus('RADIO SILENCE · HINTS ARE JAMMED');return;}if(PZ)PZ.hinted=true;setStatus('INTEL ANALYSING…');
  if(MODE==='duel'){const fen=G.fen(),cb=u=>{if(G.fen()!==fen||!u||u==='(none)')return;const sq=u.slice(0,2);showHint(sq,u.slice(2,4));};
-  if(eng&&!engCb){engCb=cb;inflight++;eng.postMessage('setoption name Skill Level value 20');eng.postMessage('position fen '+fen);eng.postMessage('go depth 12 movetime 900');}else cb(jsBest({depth:3}));}
+  if(eng&&!engCb){engCb=cb;inflight++;engPV=null;eng.postMessage('setoption name Skill Level value 20');eng.postMessage('setoption name MultiPV value 1');eng.postMessage('position fen '+fen);eng.postMessage('go depth 12 movetime 900');}else cb(jsBest({depth:3}));}
  else if(w4&&!w4busy){hintKey++;w4.postMessage({id:-1,hint:hintKey,b:Array.from(B4),s:0,lvl:3,avoid:avoid4(0)});}
  else{const snap=Int8Array.from(B4);setTimeout(()=>{const m=F4.best(snap,0,3);if(m!=null&&hum4(turn4))showHint(m>>8,m&255);},20);}});
 const _drawHL=drawHL;drawHL=function(){_drawHL();if(PSEL!=null){mark(PSEL,HM.pre);for(const q of preTargets(PSEL))mark(q,HM.pre,.3);}if(PRE){mark(PRE.from,HM.pre);mark(PRE.to,HM.pre);}if(hintMv&&sel!==hintMv.from)hintMv=null;if(hintMv)mark(hintMv.to,HM.last);};
@@ -1650,6 +1657,8 @@ addEventListener('keydown',e=>{if(!BAT)return;if(e.key===' '||e.key==='Enter'){e
 Object.assign(window.__dbg,{bat:()=>BAT&&{round:BAT.round,phase:BAT.phase,me:BAT.me,them:BAT.them,L:BAT.L},batStrike:()=>batStrike(),batLast:()=>window.__batLast,batPow,menuHide:()=>hideMenu(),batWhy:()=>({b:SET.battle,MODE,NET,RPL:!!RPL,PZ:!!PZ,STORY:!!STORY,WAR:!!WAR})});
 
 // ---------- M20 · Special abilities: one signature power per nation per match (optional mode, AI uses its own) ----------
+OPT.push(['GAMEPLAY','adaptAI','Match my level',[[false,'Off'],[true,'On']],'Off uses the AI level you pick. On gives New Game duels against the AI an adaptive opponent whose strength follows your own rating (starting at 900, from about 400 to 2400): win and it gets stronger, lose and it eases off, so most games stay close. Rules variants, handicaps, campaign, gauntlet and online games are not rated.']);
+OPT.push(['GAMEPLAY','aiStyle','AI personality',[['auto','Auto (nation)'],['balanced','Balanced'],['aggressive','Aggressive'],['fortress','Fortress'],['positional','Positional'],['gambler','Gambler'],['trickster','Trickster']],'How the 1v1 AI chooses between good moves. Auto gives every nation the style of its commander: Russia and Turkey are Aggressive, Israel and North Korea play Fortress, China, India and the UK are Positional, Brazil and Saudi Arabia are Gamblers, France is a Trickster, and the US and Iran stay Balanced. Aggressive goes for your king with checks and pawn storms, Fortress castles early and trades, Positional takes space and develops, Gambler sacrifices for the initiative, Trickster sets forks and pins. In the Rival Gauntlet each rival plays the style in their briefing. The style never costs the AI more than a small, level-based margin and never skips a forced mate. Balanced plays the plain engine move.']);
 OPT.push(['GAMEPLAY','abil','Special abilities',[[false,'Off'],[true,'On']],'Each nation gets one signature power per match (Airstrike, Minefield, Reinforcements...). Using it costs your turn. The AI gets its power too.']);
 const POWERS={strike:{ico:'✈',d:'Destroy one enemy pawn, knight or bishop.'},mines:{ico:'✸',d:'Lay 2 hidden mines on empty squares in the enemy half. The first enemy piece (not the king) to stop on one is destroyed.'},reinforce:{ico:'⛨',d:'Drop a fresh knight onto an empty square of your back two ranks.'},promote:{ico:'★',d:'Field-promote one of your pawns to a knight.'}};
 const NPOW={us:['strike','AIRSTRIKE'],ir:['mines','MINEFIELD'],ru:['reinforce','REINFORCEMENTS'],cn:['promote','FIELD PROMOTION'],il:['strike','PRECISION STRIKE'],uk:['reinforce','COMMANDO DROP'],kp:['mines','TUNNEL MINES'],fr:['strike','MIRAGE STRIKE'],tr:['reinforce','JANISSARY MARCH'],in:['promote','GRANDMASTER\'S GIFT'],sa:['mines','DESERT TRAPS'],br:['reinforce','JUNGLE COLUMN']};
@@ -2553,9 +2562,9 @@ let acTab='drills',ruSel=0,RU=null,ruNext=false,ruTO=null;
 #achud{transition:border-color .25s,box-shadow .25s}#achud.ok{border-left-color:#5fd07a;box-shadow:0 0 3vh rgba(95,208,122,.35)}#achud.bad{border-left-color:#ff5b4b;box-shadow:0 0 3vh rgba(255,91,75,.4)}
 #acend .rusc{font:600 9vh var(--fd);line-height:1;color:#f0d18c;text-shadow:0 0 3vh rgba(240,209,140,.35)}
 `;document.head.appendChild(st);})();
-function acTabs(){const pn=$('macad');if(!pn||pn.querySelector('.actabs'))return;const t=document.createElement('div');t.className='actabs';t.innerHTML='<button class="b" data-act="drills">Endgame drills</button><button class="b" data-act="rush">Puzzle rush</button><button class="b" data-act="open">Opening lab</button>';pn.querySelector('h2').after(t);
+function acTabs(){const pn=$('macad');if(!pn||pn.querySelector('.actabs'))return;const t=document.createElement('div');t.className='actabs';t.innerHTML='<button class="b" data-act="drills">Endgame drills</button><button class="b" data-act="rush">Puzzle rush</button><button class="b" data-act="open">Opening lab</button><button class="b" data-act="tac">Tactics</button><button class="b" data-act="mist">Mistakes</button>';pn.querySelector('h2').after(t);
  t.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();UIS('select');acTab=b.dataset.act;renderAcad();});}
-function renderAcad(){acTabs();document.querySelectorAll('#macad .actabs button').forEach(b=>b.classList.toggle('on',b.dataset.act===acTab));if(acTab==='rush')renderRush();else if(acTab==='open')renderOL();else renderDrills();}
+function renderAcad(){acTabs();document.querySelectorAll('#macad .actabs button').forEach(b=>b.classList.toggle('on',b.dataset.act===acTab));if(acTab==='rush')renderRush();else if(acTab==='open')renderOL();else if(acTab==='tac')renderTac();else if(acTab==='mist')renderMist();else renderDrills();}
 const ruClock=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 function renderRush(){const L=$('aclist');if(!L)return;const d=RUSH.load(localStorage);L.innerHTML='';const bestAll=Math.max(0,...Object.values(d.best));
  L.insertAdjacentHTML('beforeend',`<div id="acrank"><b>${bestAll}<small style="font-size:1.6vh;color:var(--mute)"> PTS</small></b><span>BEST RUSH GRADE<strong>${RUSH.grade(bestAll)}</strong></span><em>${d.runs} RUN${d.runs===1?'':'S'} · ${PUZZLES.length} PUZZLES</em></div>`);
@@ -2842,7 +2851,7 @@ function renderGaunt(){const L=$('cplist');if(!L)return;const s=GA.load(localSto
   b.onclick=e=>{e.stopPropagation();UIS('select');gtSel=i;renderGaunt();};c.appendChild(b);});});
  const r=lad[gtSel],ok=GA.open(s,gtSel),rc=GA.rec(s,gtSel),pv=GA.preview(s,r.elo),pr=gtSel>0?lad[gtSel-1]:null;
  const sl=[rc.stars>=1,rc.stars>=2,rc.stars>=3];
- $('cpbrief').innerHTML=`<div class="cpk">RUNG ${gtPad(gtSel+1)} / ${lad.length} · ${GA.TIERS[r.tier].toUpperCase()}</div><h3>${ok?r.name:'Classified'}</h3><div class="gtcall">${FN[r.f]} · “${r.call}”</div><p>${ok?r.style:`Intelligence on this commander is sealed until you defeat ${pr.name}.`}</p>
+ $('cpbrief').innerHTML=`<div class="cpk">RUNG ${gtPad(gtSel+1)} / ${lad.length} · ${GA.TIERS[r.tier].toUpperCase()}</div><h3>${ok?r.name:'Classified'}</h3><div class="gtcall">${FN[r.f]} · “${r.call}”${ok?` · <b class="gtsty">${PER.STYLES[PER.NATION[r.f]||'balanced'].name.toUpperCase()}</b>`:''}</div><p>${ok?r.style:`Intelligence on this commander is sealed until you defeat ${pr.name}.`}</p>
  <dl><dt>Rival rating</dt><dd>${r.elo} <span class="pips">${'●'.repeat(r.lvl+1)}${'○'.repeat(4-r.lvl)}</span></dd><dt>You play</dt><dd>${r.side==='w'?'White, moving first':'Black, moving second'}</dd><dt>Your record</dt><dd>${rc.w}W ${rc.d}D ${rc.l}L${rc.best?` · fastest win ${rc.best} moves`:''}</dd></dl>
  <div class="gtstake"><div><small>WIN</small><b class="${gtCls(pv.win)}">${gtSigned(pv.win)}</b></div><div><small>DRAW</small><b class="${gtCls(pv.draw)}">${gtSigned(pv.draw)}</b></div><div><small>LOSS</small><b class="${gtCls(pv.loss)}">${gtSigned(pv.loss)}</b></div></div>
  <div class="gtstar"><small>BATTLE HONOURS · FIRST VICTORY ${rc.w?'CLAIMED':'+'+GA.firstXP(gtSel)+' XP'}</small><div class="gtsr"><div class="${sl[0]?'on':''}"><i>★</i>Victory</div><div class="${sl[1]?'on':''}"><i>★</i>${GA.FAST} moves or fewer</div><div class="${sl[2]?'on':''}"><i>★</i>Queen survives</div></div></div>
@@ -2917,6 +2926,9 @@ function varHud(){const h=$('varhud');if(!h)return;const on=vActive()&&started;h
  else if(VAR.id==='shuffle')x+=`<span class="vs">SHUFFLED BACK RANK · NO CASTLING</span>`;
  else if(VAR.id==='brigade')x+=`<span class="vs">3 QUEENS vs 7 KNIGHTS</span>`;
  else if(VAR.id==='fog'){const v=VR.vision(G,you);x+=`<span class="vs">YOU SEE <span>${v.size}</span> OF 64 SQUARES</span>`;}
+ else if(VAR.id==='blast'){const n=G.history({verbose:true}).reduce((a,m)=>a+((m.boom||[]).length),0);x+=`<span class="vs">CAPTURES EXPLODE · KINGS CANNOT CAPTURE</span><span class="vsep"></span><span class="vs">PIECES DESTROYED <span>${n}</span></span>`;hot=G.inCheck();}
+ else if(VAR.id==='race'){const ks={};for(const r of G.board())for(const p of r)if(p&&p.type==='k')ks[p.color]=+p.square[1];
+  x+=`<span class="vs">${SN.w.toUpperCase()} KING ${8-(ks.w||1)} FROM BORDER</span><span class="vsep"></span><span class="vs">${SN.b.toUpperCase()} KING ${8-(ks.b||1)} FROM BORDER</span><span class="vsep"></span><span class="vs">NO CHECKS</span>`;hot=(ks.w||1)>=6||(ks.b||1)>=6;}
  h.innerHTML=x;h.classList.toggle('hot',hot&&!over);}
 {const _u=updHUD;updHUD=function(...a){const r=_u.apply(this,a);try{varHud();}catch(e){}return r;};}
 HM.hill=hm(0x7dffb0);HM.hill.opacity=.2;
@@ -3624,7 +3636,7 @@ r3Btn('mabout','r3mus','Music room',openMusic);
 {const L=$('setlist');if(L){const f=()=>L.classList.toggle('endx',L.scrollTop+L.clientHeight>=L.scrollHeight-4);L.addEventListener('scroll',f,{passive:true});new MutationObserver(()=>requestAnimationFrame(f)).observe(L,{childList:true,subtree:true});}}{const bt=$('boot');if(bt){const f=()=>{if(window.__ready){bt.classList.add('done');setTimeout(()=>bt.classList.add('out'),350);setTimeout(()=>bt.remove(),1050);}else setTimeout(f,100);};f();}}
 Object.assign(__dbg.tut,{music:openMusic,credits:openCredits});
 // ===== 3.4 Platform readiness =====
-const LIC_TXT=`<table style="width:100%;border-collapse:collapse"><tr><th align=left>Component</th><th align=left>Licence</th></tr>${[['three.js r187','MIT'],['chess.js','BSD-2-Clause'],['Stockfish chess engine','GPL-3.0'],['Oswald, Barlow Condensed fonts','SIL OFL 1.1'],['Kokoro-82M voices (pre-rendered lines)','Apache-2.0'],['Piper TTS voices (if used)','per-voice model card'],['NSIS installer','zlib']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table><h3>Stockfish</h3><p>Stockfish is free software licensed under the GNU General Public License v3. You may redistribute and modify it under the terms of the GPL. Source code: https://github.com/official-stockfish/Stockfish. The full GPL-3.0 text ships with every download as THIRD_PARTY_LICENSES.md.</p>`;
+const LIC_TXT=`<table style="width:100%;border-collapse:collapse"><tr><th align=left>Component</th><th align=left>Licence</th></tr>${[['three.js r187','MIT'],['chess.js','BSD-2-Clause'],['Stockfish chess engine','GPL-3.0'],['Oswald, Barlow Condensed fonts','SIL OFL 1.1'],['Kokoro-82M voices (pre-rendered lines)','Apache-2.0'],['Piper TTS voices (if used)','per-voice model card'],['NSIS installer','zlib'],['Lichess puzzle database (Tactics Pack)','CC0 1.0']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table><h3>Stockfish</h3><p>Stockfish is free software licensed under the GNU General Public License v3. You may redistribute and modify it under the terms of the GPL. Source code: https://github.com/official-stockfish/Stockfish. The full GPL-3.0 text ships with every download as THIRD_PARTY_LICENSES.md.</p>`;
 function openCrash(){const n=RES.crashLog().length;R3.open({crumb:'About / Support',title:`Crash log (${n})`,html:`<p>Errors are recorded on this device only and are never sent anywhere. Export the log and attach it to a bug report.</p><pre class="r3cl" style="max-height:46vh;overflow:auto">${escH(RES.crashText())}</pre><p>Save format v${RES.SAVE_VERSION}. Last save check: ${escH(JSON.stringify(window.__saveReport||{}))}</p>`,
  buttons:[{t:'Export .txt',k:'exp',pri:true,f:()=>R3.download('usir-crashlog.txt',`US vs Iran Chess ${window.__usirVersion||''}\n${navigator.userAgent}\n\n`+RES.crashText())},{t:'Clear',k:'clr',f:()=>{RES.clearCrashLog();openCrash();}}]});}
 function setFull(on){try{if(on&&!document.fullscreenElement)document.documentElement.requestFullscreen?.();else if(!on&&document.fullscreenElement)document.exitFullscreen?.();}catch(e){}}
@@ -4418,6 +4430,9 @@ body.rmo #faceoff *{animation:none!important}`;document.head.appendChild(st);
   const top=PK.mode==='team'?`<div class="tm">${card(r(PK.t0),T('You · South'))}${card(r(PK.t2),T('Ally · North'))}</div><div class="vs"><i>VS</i></div><div class="tm">${card(r(PK.t1),T('Enemy · West'))}${card(r(PK.t3),T('Enemy · East'))}</div>`
    :`${card(r(PK.dy),T('You'))}<div class="vs"><i>VS</i></div>${card(r(PK.de),T('AI opponent'))}`;
   const rows=[[T('Difficulty'),`${escH(L?L.textContent.trim():'')}<span class="pips">${[0,1,2,3,4].map(i=>`<i class="${i<=li?'on':''}"></i>`).join('')}</span>`]];
+  if(SET.adaptAI&&PK.mode!=='team'){const ar=ADP.load(localStorage);rows[0]=[T('Difficulty'),`${escH(T('Match my level'))} <small class="sty">${escH(T('Adaptive rating'))} ${ar.r}${ar.n?` · ${ar.w}–${ar.d}–${ar.l}`:''}</small>`];}
+  if(PK.mode!=='team'){const sty=(SET.aiStyle&&SET.aiStyle!=='auto')?SET.aiStyle:(PK.de&&PK.de!=='rnd'?PER.resolve('auto',PK.de):null);
+   rows.push([T('AI personality'),sty?`${escH(T(PER.STYLES[sty].name))} <small class="sty">${escH(T(PER.STYLES[sty].tag))}</small>`:escH(T('By nation'))]);}
   if(PK.mode!=='team'){rows.push([T('Colour'),escH(onTx('[data-g=dc].on'))],[T('Rules'),escH(onTx('[data-g=rules].on'))],[T('Handicap'),escH(onTx('[data-g=odds].on'))]);}
   p.innerHTML=`<div class="k">${escH(T('Deployment briefing'))}</div>${top}<div class="bf"><div class="im" style="${im?escH(im.getAttribute('style')||''):''}"></div><div class="nm">${escH(th?(th.title||th.textContent).split(' — ')[0]:TH.name)}</div><dl>${rows.filter(x=>x[1]).map(([a,b])=>`<dt>${escH(a)}</dt><dd>${b}</dd>`).join('')}</dl></div>`;}
  startEl.addEventListener('click',()=>{setTimeout(ngvs,0);setTimeout(ngvs,220);});new MutationObserver(()=>startEl.classList.contains('live')&&setTimeout(ngvs,30)).observe(startEl,{attributes:true,attributeFilter:['class']});
@@ -4815,3 +4830,182 @@ body.rmo .stip{transition:none;transform:none}body.hcui .stip{background:#000;bo
  {const so=setOpt;setOpt=function(k,v){so(k,v);if(k==='coordStyle'){coordRestyle();saveSet();}};}
  try{coordRestyle();}catch(e){}
  Object.assign(window.__dbg,{coordStyle:()=>({style:SET.coordStyle,n:coordMeshes.length,eng:coordMeshes.filter(m=>m.material&&m.material.isMeshStandardMaterial).length})});}
+
+// ======================= 12.0 MATCH MY LEVEL =======================
+{const _ng=newGame;newGame=function(side,fen,...r){let arm=ADQ&&!!SET.adaptAI&&!fen;ADQ=false;try{if(typeof VAR!=='undefined'&&VAR&&VAR.id!=='std')arm=false;}catch(e){}
+  if(window.__adArm){arm=!!SET.adaptAI;window.__adArm=false;}
+  ADG=arm?{elo:ADP.load(localStorage).r,done:false}:null;return _ng.call(this,side,fen,...r);};
+ const _ai=askAI;askAI=function(...a){if(!ADG||MODE!=='duel'||NET||(typeof GT!=='undefined'&&GT))return _ai.apply(this,a);
+  const o=LEVELS[lvl];LEVELS[lvl]={...o,...ADP.engFor(ADG.elo),name:'ADAPTIVE '+ADG.elo};if(!('rand' in ADP.engFor(ADG.elo)))delete LEVELS[lvl].rand;try{return _ai.apply(this,a);}finally{LEVELS[lvl]=o;}};
+ const _eg=endGame;endGame=function(W,reason){const r=_eg.apply(this,arguments);try{const g=ADG;if(g&&!g.done&&MODE==='duel'&&!NET){g.done=true;const plies=G.history().length;
+   if(plies>=4){const res=W==null?'draw':W===you?'win':'loss',s=ADP.load(localStorage),d=ADP.record(s,res,g.elo);ADP.save(localStorage,s);
+    window.__adEnd={res,...d,games:s.n};setTimeout(()=>{try{wxToast(`MATCH MY LEVEL · RATING ${d.after} (${d.delta>=0?'+':''}${d.delta})`);}catch(e){}},1600);}}}catch(e){console.warn('adapt',e);}return r;};
+ Object.assign(window.__dbg,{adapt:{state:()=>({g:ADG&&{...ADG},s:ADP.load(localStorage),end:window.__adEnd||null,hum:window.__humErr||0}),arm:()=>{window.__adArm=true;},eng:e=>ADP.engFor(e),finish:W=>endGame(W,'TEST')}});}
+
+// ======================= 12.0 TACTICS PACK TRAINER =======================
+let TK=null,tkNext=false,tkSel=0;
+function renderTac(){const L=$('aclist');if(!L)return;const s=TP.load(localStorage);L.innerHTML='';
+ L.insertAdjacentHTML('beforeend',`<div id="acrank"><b>${s.r}<small style="font-size:1.6vh;color:var(--mute)"> ${s.n<10?'?':''}</small></b><span>PUZZLE RATING<strong>${s.n?`${s.ok} of ${s.n} solved`:'Unrated'}</strong></span><em>BEST STREAK ${s.best} · ${TPACK.length} PUZZLES</em></div>`);
+ TP.THEMES.forEach(([id,name],i)=>{const n=id==='all'?TPACK.length:TPACK.filter(p=>p.th===id).length,t=id==='all'?{n:s.n,ok:s.ok}:(s.th[id]||{n:0,ok:0});const b=document.createElement('button');
+  b.className='aco b'+(i===tkSel?' cur':'')+(t.n?' done':'');b.dataset.tk=id;b.innerHTML=`<em>${String(i+1).padStart(2,'0')}</em><span><small>${n} PUZZLES</small>${name}</span><b class="rub"><small>SOLVED</small>${t.ok}/${t.n}</b>`;
+  b.onclick=e=>{e.stopPropagation();UIS('select');tkSel=i;renderTac();};L.appendChild(b);});
+ const [id,name]=TP.THEMES[tkSel];
+ $('acbrief').innerHTML=`<div class="cpk">TACTICS PACK · ${name.toUpperCase()}</div><h3>${name}</h3><p>Real positions from real games. Your opponent has just moved: find the best reply and play the whole combination. Puzzles are picked close to your puzzle rating, which rises when you solve and falls when you miss.</p>
+ <dl><dt>Your rating</dt><dd><b style="color:var(--gold2)">${s.r}</b>${s.n<10?' · provisional':''} · peak ${s.peak}</dd><dt>Streak</dt><dd>${s.streak} now · best ${s.best}</dd><dt>Checking</dt><dd>Every step must be the best move; the last move of a mate accepts any checkmate</dd><dt>Source</dt><dd>Lichess puzzle database (CC0), re-verified with Stockfish</dd></dl>
+ <button class="b cpgo acgo" id="acgo">Start training</button>`;
+ $('acnote').textContent=`${s.n} puzzle${s.n===1?'':'s'} played · rating ${s.r}`;
+ $('acgo').onclick=e=>{e.stopPropagation();UIS('ok');const go=()=>tacStart(id);if(menuPaused())confirmBox('Tactics','Abandon this game?','Starting tactics training replaces the game in progress.','Abandon',go);else go();};}
+function tkClear(){TK=null;}
+function tacStart(theme='all'){acClear();try{rushClear();}catch(e){}startAudio();NET=null;campOp=null;try{netClose();}catch(e){}hideMenu();startEl.classList.remove('live');startEl.style.opacity=0;
+ loading('TACTICS PACK',()=>{TK={theme,s:TP.load(localStorage),n:0,solved:0,lvl};tacLoad();});}
+const tkU=m=>({from:m.slice(0,2),to:m.slice(2,4),promotion:m[4]});
+function tkAfter(fn,ms){setTimeout(function go(){if(!TK)return;if(busy)return setTimeout(go,80);fn();},ms);}
+function tacLoad(){if(!TK)return;if(TK.deck)return mdLoad();const p=TP.pick(TPACK,TK.s,TK.theme);if(!p)return;const side=TP.playerSide(p),yf=PK.dy==='rnd'?'us':PK.dy,ef=PK.de==='rnd'||PK.de===yf?(yf==='ir'?'us':'ir'):PK.de;
+ TK.p=p;TK.ms=TP.moves(p);TK.i=1;TK.lock=true;TK.res=null;TK.hint=0;TK.hinted=false;tkNext=true;newGame(side,p.fen,yf,ef);setChapter('TACTICS · '+(TP.THEMES.find(t=>t[0]===p.th)||['',p.th])[1].toUpperCase());tkHud();
+ setStatus('OPPONENT MOVES…');tkAfter(()=>{if(!TK||TK.p!==p)return;applyMove(tkU(TK.ms[0]),false);tkAfter(()=>{if(!TK||TK.p!==p)return;TK.lock=false;setStatus(`YOUR MOVE · FIND THE BEST MOVE FOR ${side==='w'?'WHITE':'BLACK'}`);tkHud();},300);},700);}
+function tkHud(fl){if(!TK)return;let el=$('achud');if(!el){el=document.createElement('div');el.id='achud';document.body.appendChild(el);}
+ if(TK.deck){const c=TK.p;el.innerHTML=`<small>MISTAKE DECK</small><div class="rut">${TK.dueLeft??'-'}<i>DUE</i></div><span>${c?`From your game ${escH(c.date)}${c.vs?' vs '+escH(c.vs):''} · you played ${escH(c.played)}`:''}</span><div class="acm"><i>${TK.solved} OF ${TK.n} RIGHT</i><span class="rux">${c?'BOX '+Math.min(c.box,MDK.MASTER)+' / '+MDK.MASTER:''}</span></div>`;
+  if(fl){el.classList.remove('ok','bad');void el.offsetWidth;el.classList.add(fl);setTimeout(()=>el.classList.remove(fl),700);}return;}const p=TK.p,th=p?(TP.THEMES.find(t=>t[0]===p.th)||['',''])[1]:'';
+ el.innerHTML=`<small>TACTICS PACK · ${th.toUpperCase()}</small><div class="rut">${TK.s.r}<i>RATING</i></div><span>Puzzle rated ${p?p.r:'-'} · ${Math.max(1,(TK.ms?TK.ms.length:2)/2)} move${(TK.ms?TK.ms.length:2)>2?'s':''}</span><div class="acm"><i>${TK.solved} OF ${TK.n} SOLVED</i><span class="rux">STREAK ${TK.s.streak}</span></div>`;
+ if(fl){el.classList.remove('ok','bad');void el.offsetWidth;el.classList.add(fl);setTimeout(()=>el.classList.remove(fl),700);}}
+function tkDone(win){const T=TK,p=T.p;if(T.deck){const d=MDK.load(localStorage),c=d.cards.find(x=>x.id===p.id);if(c){MDK.grade(d,c,win&&!T.hinted);MDK.save(localStorage,d);}T.n++;if(win)T.solved++;T.res={win,delta:0,before:0,after:0,box:c?c.box:0};window.__tkLast={id:p.id,win,hinted:!!T.hinted,deck:true,box:c?c.box:0};T.dueLeft=MDK.due(d).length;tkHud(win?'ok':'bad');UIS(win?'ok':'deny');return;}const r=TP.record(T.s,p,win,T.hinted);TP.save(localStorage,T.s);T.n++;if(win)T.solved++;T.res={win,...r};window.__tkLast={id:p.id,win,hinted:!!T.hinted,...r,rating:T.s.r};
+ tkHud(win?'ok':'bad');UIS(win?'ok':'deny');}
+{const _ng=newGame;newGame=function(...a){if(!tkNext)tkClear();tkNext=false;return _ng.apply(this,a);};}
+{const _ai=askAI;askAI=function(...a){if(TK)return;return _ai.apply(this,a);};}
+{const _fi=finale;finale=function(...a){if(TK)return;return _fi.apply(this,a);};}
+{const _am=applyMove;applyMove=function(o,byPlayer){const r=_am.apply(this,arguments);try{if(r!==false&&TK&&byPlayer&&!TK.lock&&MODE==='duel'&&!TK.res){const T=TK,mv=lastMv,u=mv.from+mv.to+(mv.promotion||''),want=T.ms[T.i],last=T.i>=T.ms.length-1;T.lock=true;
+  if(u===want||(last&&G.isCheckmate())){if(last||G.isCheckmate()){tkDone(true);setStatus(T.deck?`RIGHT · ${mv.san} · NEXT REVIEW ${T.res.box>=MDK.MASTER?'NEVER · MASTERED':'IN '+MDK.GAPS[T.res.box-1]+' DAY'+(MDK.GAPS[T.res.box-1]===1?'':'S')}`:`SOLVED · ${mv.san} · RATING ${T.s.r} (${T.res.delta>=0?'+':''}${T.res.delta})`);tkAfter(tacLoad,1500);}
+   else{setStatus(`CORRECT · ${mv.san} · KEEP GOING`);const reply=T.ms[T.i+1];T.i+=2;tkAfter(()=>{if(TK!==T)return;applyMove(tkU(reply),false);tkAfter(()=>{if(TK!==T)return;T.lock=false;setStatus('YOUR MOVE · FIND THE NEXT MOVE');},200);},550);}}
+  else{let san=want,bfen=null;try{G.undo();bfen=G.fen();const k=G.move(tkU(want));san=k.san;G.undo();G.move({from:mv.from,to:mv.to,promotion:mv.promotion});}catch(e){}
+   const miss=()=>{tkDone(false);setStatus(T.deck?`NOT YET · ${mv.san} · THE BEST MOVE WAS ${san} · BACK TOMORROW`:`MISSED · ${mv.san} · THE BEST MOVE WAS ${san} · RATING ${T.s.r} (${T.res.delta})`);tkAfter(tacLoad,2600);};
+   if(T.deck&&last&&bfen&&T.p&&mv.san!==T.p.played)mdAlt(T,mv,san,bfen,want,miss);else miss();}}}catch(e){console.warn('tactics',e);}return r;};}
+// 12.0: a Mistake Deck answer the engine rates as good as the best move also counts. Both positions are searched the same way.
+async function mdAlt(T,mv,bestSan,bfen,want,miss){setStatus(`CHECKING · ${mv.san}…`);const ufen=G.fen();let ok=false,loss=null;
+ try{const bf=new Chess(bfen);bf.move(tkU(want));const to=ms=>new Promise(r=>setTimeout(()=>r(null),ms));
+  const eB=await Promise.race([coAnalyse(bf.fen()),to(9000)]);const eU=eB&&await Promise.race([coAnalyse(ufen),to(9000)]);
+  if(eB&&eU){loss=MDK.altLoss(eB,eU,CO.toCp);ok=loss<=MDK.ALT_CP;}}catch(e){console.warn('mdeck alt',e);}
+ if(TK!==T||T.res)return;window.__mdAlt={san:mv.san,best:bestSan,loss,ok};if(!ok)return miss();
+ tkDone(true);window.__tkLast.alt=true;setStatus(`RIGHT · ${mv.san} IS AS GOOD AS ${bestSan} · NEXT REVIEW ${T.res.box>=MDK.MASTER?'NEVER · MASTERED':'IN '+MDK.GAPS[T.res.box-1]+' DAY'+(MDK.GAPS[T.res.box-1]===1?'':'S')}`);tkAfter(tacLoad,1800);}
+Object.assign(window.__dbg,{tac:{start:tacStart,state:()=>TK&&{theme:TK.theme,id:TK.p&&TK.p.id,ms:TK.ms,i:TK.i,lock:TK.lock,n:TK.n,solved:TK.solved,r:TK.s.r,res:TK.res},last:()=>window.__tkLast||null,load:()=>TP.load(localStorage),tab:()=>{acTab='tac';renderAcad();},sel:i=>{tkSel=i;renderTac();},pack:()=>TPACK.length}});
+
+// ======================= 12.0 LEARN FROM YOUR MISTAKES =======================
+let mdSel=0;
+function renderMist(){const L=$('aclist');if(!L)return;const d=MDK.load(localStorage),st=MDK.stats(d),now=Date.now();L.innerHTML='';
+ L.insertAdjacentHTML('beforeend',`<div id="acrank"><b>${st.due}<small style="font-size:1.6vh;color:var(--mute)"> DUE</small></b><span>MISTAKE DECK<strong>${st.total} card${st.total===1?'':'s'} · ${st.mastered} mastered</strong></span><em>${st.done} REVIEW${st.done===1?'':'S'} · ${st.done?Math.round(st.ok/st.done*100):0}% RIGHT</em></div>`);
+ if(!d.cards.length)L.insertAdjacentHTML('beforeend',`<div class="acc"><b>No cards yet</b><span>Play a game, open COACH REVIEW on the end card, and your mistakes and blunders land here</span><i>AUTO</i></div>`);
+ d.cards.slice(0,40).forEach((c,i)=>{const b=document.createElement('button');const dd=c.box>=MDK.MASTER?'MASTERED':MDK.isDue(c,now)?'DUE NOW':'IN '+Math.max(1,Math.ceil((c.due-now)/MDK.DAY))+'D';
+  b.className='aco b'+(i===mdSel?' cur':'')+(c.box>=MDK.MASTER?' done':'');b.dataset.md=i;b.innerHTML=`<em>${String(i+1).padStart(2,'0')}</em><span><small>${escH(c.date)}${c.vs?' · VS '+escH(c.vs):''} · ${escH(c.kind.toUpperCase())}</small>You played ${escH(c.played)}</span><b class="rub"><small>BOX ${Math.min(c.box,MDK.MASTER)}</small>${dd}</b>`;
+  b.onclick=e=>{e.stopPropagation();UIS('select');mdSel=i;renderMist();};L.appendChild(b);});
+ const c=d.cards[mdSel];
+ $('acbrief').innerHTML=`<div class="cpk">LEARN FROM YOUR MISTAKES</div><h3>Mistake Deck</h3><p>Every mistake, blunder and missed mate that Coach Review finds in your own moves becomes a card. Find the move you should have played. Right answers come back after 1, 3, 7 and 21 days; a card you get right five times in a row is mastered. A wrong answer sends it back to tomorrow.</p>
+ ${c?`<div class="acbt">${miniBoard(c.fen).replace('class="mini"','class="mini mdb"')}</div><dl><dt>Card</dt><dd>${escH(c.kind)} · lost ${c.loss>=5000?'the game':(c.loss/100).toFixed(1)+' pawns'}</dd><dt>Reviews</dt><dd>${c.reps} · missed ${c.miss}</dd></dl>`:''}
+ <button class="b cpgo acgo" id="acgo"${st.due?'':' disabled'}>${st.due?`Review ${st.due} due card${st.due===1?'':'s'}`:'Nothing due'}</button>`;
+ $('acnote').textContent=`${st.total} cards · ${st.due} due · ${st.mastered} mastered`;
+ $('acgo').onclick=e=>{e.stopPropagation();if(!MDK.stats(MDK.load(localStorage)).due)return;UIS('ok');const go=()=>mdStart();if(menuPaused())confirmBox('Mistake Deck','Abandon this game?','Reviewing your mistakes replaces the game in progress.','Abandon',go);else go();};}
+function mdStart(){acClear();try{rushClear();}catch(e){}startAudio();NET=null;campOp=null;try{netClose();}catch(e){}hideMenu();startEl.classList.remove('live');startEl.style.opacity=0;
+ loading('MISTAKE DECK',()=>{TK={deck:true,theme:'deck',s:TP.load(localStorage),n:0,solved:0,lvl,seen:{}};mdLoad();});}
+function mdLoad(){if(!TK)return;const d=MDK.load(localStorage),q=MDK.due(d).filter(c=>!TK.seen[c.id]);TK.dueLeft=MDK.due(d).length;
+ if(!q.length){TK.lock=true;TK.p=null;TK.done=true;tkHud();setStatus(`MISTAKE DECK CLEAR · ${TK.solved} OF ${TK.n} RIGHT · PRESS ESC FOR THE MENU`);window.__mdClear=true;return;}
+ const c=q[0];TK.seen[c.id]=1;const side=c.fen.split(' ')[1],yf=PK.dy==='rnd'?'us':PK.dy,ef=PK.de==='rnd'||PK.de===yf?(yf==='ir'?'us':'ir'):PK.de;
+ TK.p=c;TK.ms=[c.best];TK.i=0;TK.lock=true;TK.res=null;TK.hint=0;TK.hinted=false;tkNext=true;newGame(side,c.fen,yf,ef);setChapter('MISTAKE DECK · '+c.kind.toUpperCase());tkHud();
+ tkAfter(()=>{if(!TK||TK.p!==c)return;TK.lock=false;setStatus(`YOUR MOVE · IN YOUR GAME YOU PLAYED ${c.played} · FIND BETTER`);},500);}
+// harvest your mistakes after every Coach Review and offer to practise them
+{const _cr=coRender;coRender=function(R,me){_cr(R,me);try{if(NET==='hot'||NET==='spec'||MODE!=='duel'||TK)return;const H=G.history({verbose:true}),opp=me==='w'?'b':'w';
+  const d=MDK.load(localStorage),cards=MDK.fromReview(R,H,me,{vs:FN[fac[opp]]}),n=MDK.add(d,cards);MDK.save(localStorage,d);window.__mdAdd={n,found:cards.length};
+  if(cards.length){const el=document.createElement('div');el.className='comd';el.innerHTML=`<span>${n?`<b>${n}</b> mistake${n===1?'':'s'} saved to your Mistake Deck`:'These mistakes are already in your Mistake Deck'}</span><button class="b" id="comdgo">Practise now</button>`;
+   $('cobody').appendChild(el);$('comdgo').onclick=e=>{e.stopPropagation();UIS('ok');coRun++;coEl.classList.remove('live');hideEnd();mdStart();};}}catch(e){console.warn('mdeck',e);}};}
+{const st=document.createElement('style');st.textContent=`.comd{display:flex;align-items:center;justify-content:space-between;gap:1.2vh;margin-top:1.4vh;padding:1vh 1.4vh;border:1px solid rgba(232,197,71,.45);background:rgba(232,197,71,.08);font:400 1.4vh var(--fu);color:var(--txt)}.comd b{color:var(--gold2)}.comd button{font:600 1.2vh var(--fu)!important;letter-spacing:.24em!important;text-transform:uppercase;padding:.8vh 1.8vh!important}`;document.head.appendChild(st);}
+Object.assign(window.__dbg,{md:{start:mdStart,load:()=>MDK.load(localStorage),add:()=>window.__mdAdd||null,tab:()=>{acTab='mist';renderAcad();},clear:()=>!!window.__mdClear}});
+
+// 12.0 Tactics/Mistake trainer hint: first press highlights the piece to move, second press shows the whole move.
+// A hinted solve counts half in the Tactics rating and sends a Mistake Deck card back to tomorrow.
+$('bhint').addEventListener('click',e=>{if(!TK||!TK.p||TK.lock||!TK.ms||TK.res)return;e.stopImmediatePropagation();e.stopPropagation();
+ const u=TK.ms[TK.i];if(!u)return;TK.hint=(TK.hint||0)+1;TK.hinted=true;UIS('click');const pc=G.get(u.slice(0,2)),PN={p:'PAWN',n:'KNIGHT',b:'BISHOP',r:'ROOK',q:'QUEEN',k:'KING'};
+ if(TK.hint===1){try{drawHL();mark(u.slice(0,2),HM.sel,1);}catch(_){}setStatus(`HINT · MOVE THE ${pc?PN[pc.type]:'PIECE'} ON ${u.slice(0,2).toUpperCase()}${TK.deck?' · THIS CARD COMES BACK TOMORROW':' · A HINTED SOLVE COUNTS HALF'}`);}
+ else{let san=u;try{const c=new Chess(G.fen());san=c.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}).san;}catch(_){}try{showHint(u.slice(0,2),u.slice(2,4));}catch(_){}setStatus(`HINT · PLAY ${san}`);}
+ window.__tkHint={n:TK.hint,move:u};},true);
+
+// ======================= 12.0 TAKE COMMAND =======================
+// Continue any replay position or Coach Review key moment as a live game against the AI (your level and personality).
+let TKO=null;
+function takeCommand(fen,side,f,src,label){let c;try{c=new Chess(fen);}catch(e){return false;}if(c.isGameOver()){setStatus('TAKE COMMAND · THIS POSITION IS ALREADY DECIDED');return false;}
+ const ff={w:(f&&f.w)||fac.w||'us',b:(f&&f.b)||fac.b||'ir'};if(ff.w===ff.b)ff.b=ff.w==='ir'?'us':'ir';
+ try{coRun++;coEl.classList.remove('live');}catch(e){}
+ if(RPL){DIRC=null;rpReelStop(false);cine=RPL.cine0;RPL=null;document.body.classList.remove('rpl');$('rpcap')?.classList.remove('on');}
+ tasks=[];if(cineShot)endCine();hideEnd();hideMenu();startEl.classList.remove('live');startEl.style.opacity=0;NET=null;campOp=null;try{netClose();}catch(e){}
+ const opp=side==='w'?'b':'w';newGame(side,fen,ff[side],ff[opp]);TKO={src,label,fen,side};setChapter('TAKE COMMAND');
+ setStatus(`TAKE COMMAND · ${label} · YOU PLAY ${side==='w'?'WHITE':'BLACK'} (${FN[ff[side]]}) · ${lvName()}`);UIS('ok');window.__tko={src,label,fen,side,f:ff};return true;}
+{const _ng=newGame;newGame=function(...a){TKO=null;return _ng.apply(this,a);};}
+// replay bar: TAKE OVER for duel replays, labelled with the side to move at the current position
+{const _ui=rpUI;rpUI=function(){const had=!!$('rpbar');_ui.apply(this,arguments);if(had||!$('rpx'))return;const b=document.createElement('button');b.id='rptk';b.title='Take over: play on from this position against the AI (T)';b.textContent='TAKE OVER';$('rpx').before(b);
+  b.addEventListener('click',e=>{e.stopPropagation();rpTake();});};}
+function rpTake(){if(!RPL||RPL.r.mode!=='duel'||RPL.reel)return false;if(RPL.pend!=null)return false;const n=RPL.i,side=G.turn();
+ return takeCommand(G.fen(),side,RPL.r.fac,'replay',`FROM MOVE ${Math.floor(n/2)+1}${side==='w'?'':'…'}`);}
+{const _rb=rpBar;rpBar=function(){_rb.apply(this,arguments);const b=$('rptk');if(!b||!RPL)return;const ok=RPL.r.mode==='duel'&&!RPL.reel;b.style.display=ok?'':'none';
+  if(ok){let over=false;try{over=G.isGameOver();}catch(e){}b.disabled=over;b.textContent=over?'TAKE OVER':`TAKE OVER · ${G.turn()==='w'?'WHITE':'BLACK'}`;}};}
+addEventListener('keydown',e=>{if(!RPL||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;if((e.key==='t'||e.key==='T')&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName||'')){if(rpTake())e.preventDefault();}});
+// Coach Review: TAKE OVER replays the selected key moment (or the first one) from the position before that move
+{const hd=$('coclose');if(hd){const b=document.createElement('button');b.className='b';b.id='cotake';b.textContent='TAKE OVER';hd.before(b);b.style.marginRight='1vh';b.title='Play this key moment again against the AI';
+ b.addEventListener('click',e=>{e.stopPropagation();const R=window.__coach;if(!R||!R.key||!R.key.length){setStatus('NO KEY MOMENTS TO TAKE OVER');return;}const on=$('cobody').querySelector('.cokey li.on');const k=R.key[on?+on.dataset.i:0];
+  const h=G.history({verbose:true}),mv=h[k.ply];if(!mv)return;takeCommand(mv.before,k.color,{...fac},'coach',`MOVE ${Math.floor(k.ply/2)+1}${k.color==='w'?'.':'…'} ${k.san} AGAIN`);});}}
+Object.assign(window.__dbg,{tko:{state:()=>TKO&&{...TKO},last:()=>window.__tko||null,replay:()=>rpTake()}});
+
+// ======================= 12.0 BLAST RADIUS + RACE TO THE BORDER =======================
+const vcOn=()=>vActive()&&(VAR.id==='blast'||VAR.id==='race')&&G instanceof Chess&&typeof G.result==='function';
+const VCL=[{d:1,n:420},{d:2,n:160},{d:2,n:40},{d:3,n:0},{d:3,n:0},{d:3,n:0},{d:3,n:0}];
+{const _ng=newGame;newGame=function(...a){const r=_ng.apply(this,a);try{if(vActive()&&(VAR.id==='blast'||VAR.id==='race')&&!(typeof G.result==='function')){G=VC.make(VAR.id,G.fen());
+  VARW=(g,mv)=>vActive()&&typeof g.result==='function'?g.result():null;clearField();buildFromBoard();drawHL();updHUD();
+  setStatus(`RULES OF ENGAGEMENT · ${VAR.name.toUpperCase()} · ${VAR.id==='blast'?'CAPTURES EXPLODE':'FIRST KING TO RANK 8 WINS'}`);}}catch(e){console.warn('variant',e);}return r;};}
+function vcBest(){const L=VCL[Math.max(0,Math.min(VCL.length-1,lvl|0))];const g=VC.make(VAR.id,G.fen());return VC.best(g,VAR.id,{depth:L.d,noise:L.n,ms:2200});}
+{const _ask=askAI;askAI=function(...a){if(vAI()&&(VAR.id==='blast'||VAR.id==='race')){const id=++req,t0=performance.now();
+   const go=()=>{if(id!==req||over)return;if(busy||performance.now()-t0<650||!vcOn())return setTimeout(go,60);let m=null;try{m=vcBest();}catch(e){console.warn('vc ai',e);}
+    if(!m){const l=G.moves({verbose:true});m=l[Math.random()*l.length|0];}if(m)applyMove({from:m.from,to:m.to,promotion:m.promotion},false);};setTimeout(go,80);return;}
+  return _ask.apply(this,a);};}
+$('bhint').addEventListener('click',e=>{if(!vcOn())return;e.stopImmediatePropagation();if(G.turn()!==you||busy||over)return;const L=VCL[3];let m=null;try{m=VC.best(VC.make(VAR.id,G.fen()),VAR.id,{depth:L.d,ms:2000});}catch(err){}if(m)showHint(m.from,m.to);},true);
+// explosions: remove every piece the blast destroyed once the capture animation lands
+{const _am=applyMove;applyMove=function(o,byPlayer){const r=_am.apply(this,arguments);try{if(r!==false&&vcOn()&&VAR.id==='blast'&&lastMv&&lastMv.boom&&lastMv.boom.length){const mv=lastMv,n=mv.boom.length;
+  setStatus(`${SN[mv.color]} > ${mv.san} · BLAST · ${n} PIECE${n===1?'':'S'} DESTROYED`);window.__vcBoom={san:mv.san,boom:mv.boom.slice()};
+  setTimeout(()=>{if(G.history().length&&lastMv!==mv&&G.history({verbose:true}).slice(-1)[0].san!==mv.san)return;vcSync(true);},560);}}catch(e){console.warn('blast fx',e);}return r;};}
+function vcSync(fx){let bad=false;for(const q in pieces){const g=G.get(q),p=pieces[q];if(!g){if(fx&&p){try{explode(p);}catch(e){bad=true;}}else bad=true;delete pieces[q];}else if(p.userData&&p.userData.type&&p.userData.type!==g.type)bad=true;}
+ for(const row of G.board())for(const c of row)if(c&&!pieces[c.square])bad=true;if(bad)buildFromBoard();drawHL();updHUD();}
+// border squares glow in Race to the Border
+{const _dh=drawHL;drawHL=function(...a){const r=_dh.apply(this,a);try{if(vcOn()&&VAR.id==='race'&&started)for(const f of 'abcdefgh')mark(f+'8',HM.hill,.55);}catch(e){}return r;};}
+// these rules need their own move format: no Stockfish coach/analysis, no replay recording; save/resume keep the move list
+{const _se=showEnd;showEnd=function(...a){const v=vcOn();const r=_se.apply(this,a);if(v)for(const id of ['endcoach','endanal']){const b=$(id);if(b)b.style.display='none';}return r;};}
+{const _rr=recordReplay;recordReplay=function(...a){if(vcOn())return;return _rr.apply(this,a);};}
+{const _sv=saveGame;saveGame=function(...a){const r=_sv.apply(this,a);try{if(vcOn()&&started&&!over){const d=JSON.parse(localStorage.getItem('vcs.save')||'null');if(d&&d.mode==='duel'){const h=G.history({verbose:true});d.var=VAR.id;d.vfen=h.length?h[0].before:G.fen();d.vmv=h.map(m=>m.from+m.to+(m.promotion||''));d.pgn='';localStorage.setItem('vcs.save',JSON.stringify(d));}}}catch(e){}return r;};}
+{const _rg=resumeGame;resumeGame=function(...a){const d=loadSave();if(!(d&&d.mode==='duel'&&(d.var==='blast'||d.var==='race')&&Array.isArray(d.vmv)))return _rg.apply(this,a);
+  lvl=d.lvl??lvl;varNext=d.var;varFen=d.vfen;newGame(d.you,d.vfen,d.fac[d.you],d.fac[d.you==='w'?'b':'w']);varFen=null;cancelEngine();req++;
+  for(const u of d.vmv){try{G.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});}catch(e){break;}}fac={...d.fac};clearField();buildFromBoard();const hv=G.history({verbose:true});lastMv=hv[hv.length-1]||null;
+  updChapter(true);drawHL();updHUD();varHud();setStatus('SIMULATION RESUMED · '+VAR.name.toUpperCase());if(G.turn()!==you&&!G.isGameOver())askAI();};}
+Object.assign(window.__dbg,{vc:{on:()=>vcOn(),res:()=>vcOn()?G.result():null,boom:()=>window.__vcBoom||null,best:()=>vcOn()?vcBest():null,cls:()=>G instanceof VC.BlastChess?'BlastChess':G instanceof VC.RaceChess?'RaceChess':'Chess'}});
+
+// ======================= 12.0 ACHIEVEMENTS =======================
+// Puzzle, deck and adaptive numbers are read from their own stores; match-based ones are counted when a game ends.
+function ach12(){try{const t=TP.load(localStorage),d=MDK.load(localStorage),a=ADP.load(localStorage);
+  AS.c.tacOk=Math.max(ACH.n(AS,'tacOk'),t.ok|0);AS.c.tacPeak=Math.max(ACH.n(AS,'tacPeak'),t.n?t.peak|0:0);AS.c.tacBest=Math.max(ACH.n(AS,'tacBest'),t.best|0);
+  for(const k in t.th||{})if(t.th[k].ok>0)ACH.put(AS,'tacth',k);
+  AS.c.mdOk=Math.max(ACH.n(AS,'mdOk'),d.ok|0);AS.c.mdMast=Math.max(ACH.n(AS,'mdMast'),d.cards.filter(c=>c.box>=MDK.MASTER).length);
+  AS.c.adPeak=Math.max(ACH.n(AS,'adPeak'),a.n?a.peak|0:0);
+  return achFresh(ACH.check(AS));}catch(e){console.warn('ach12',e);}}
+{const _td=tkDone;tkDone=function(...a){const r=_td.apply(this,a);setTimeout(ach12,0);return r;};}
+{const _eg=endGame;endGame=function(W,reason){const r=_eg.apply(this,arguments);try{
+  if(MODE==='duel'&&!TK&&!RPL&&!NET&&!PZ&&W!=null&&W===you&&G.history().length>=4){
+   const st=window.__persona&&window.__persona.style;if(st&&st!=='balanced'&&PER.STYLES[st])ACH.put(AS,'styles',st);
+   if(TKO)ACH.add(AS,'tkWins');if(vActive()&&VAR.id==='blast')ACH.add(AS,'blastWins');if(vActive()&&VAR.id==='race')ACH.add(AS,'raceWins');}
+  setTimeout(ach12,1700);}catch(e){console.warn('ach12 end',e);}return r;};}
+{const _ra=renderAch;renderAch=function(...a){try{ach12();}catch(e){}return _ra.apply(this,a);};}
+Object.assign(window.__dbg,{ach12:()=>ach12(),achS:()=>AS});
+
+// ======================= 12.0 ACADEMY INTRO CARDS =======================
+const INTRO={tac:['NEW IN 12.0 · TACTICS PACK','274 puzzles in twelve themes, from beginner to expert. Your puzzle rating follows you: pick a theme, find the best move, and play the whole combination. Press Hint once to light the piece, twice to see the move.'],
+ mist:['NEW IN 12.0 · MISTAKE DECK','Every mistake Coach Review finds in your own games lands here. Replay the position and find the better move: right answers come back after 1, 3, 7 and 21 days. An equally good move counts too.'],
+ new:['NEW IN 12.0 · BATTLE PLANS','Take Command: pause any replay or Coach Review moment and press TAKE OVER to play on from there. Match my level: an AI that follows your rating. Blast Radius and Race to the Border: two new Rules of Engagement. AI personalities: every nation fights in its own style.']};
+const introGet=()=>{try{return JSON.parse(localStorage.getItem('usir.intro12')||'{}')||{};}catch(e){return{};}};
+function introCard(){const L=$('aclist');if(!L||document.getElementById('acintro'))return;const k=acTab==='tac'?'tac':acTab==='mist'?'mist':'new';if(acTab==='rush'||acTab==='open')return;const d=introGet();if(d[k])return;
+ const c=document.createElement('div');c.id='acintro';c.dataset.k=k;c.innerHTML=`<small>${INTRO[k][0]}</small><p>${INTRO[k][1]}</p><button class="b" type="button">GOT IT</button>`;
+ c.querySelector('button').onclick=e=>{e.stopPropagation();UIS('select');const x=introGet();x[k]=1;try{localStorage.setItem('usir.intro12',JSON.stringify(x));}catch(er){}c.remove();};L.prepend(c);}
+{const _ra=renderAcad;renderAcad=function(...a){const r=_ra.apply(this,a);try{introCard();}catch(e){console.warn('intro',e);}return r;};}
+{const st=document.createElement('style');st.textContent='#acintro{padding:1.4vh 1.8vh;margin-bottom:.6vh;border:1px solid rgba(232,198,106,.45);background:linear-gradient(90deg,rgba(232,198,106,.16),rgba(10,12,14,.78));display:grid;grid-template-columns:1fr auto;gap:.6vh 1.6vh;align-items:center}#acintro small{grid-column:1/-1;font:600 1.1vh var(--fu);letter-spacing:.3em;color:var(--gold2)}#acintro p{margin:0;font:400 1.5vh/1.45 var(--fu);color:#dcd5c4}#acintro button{padding:.8vh 1.6vh;font-size:1.2vh}';document.head.appendChild(st);}
+{const _rt=renderTac;renderTac=function(...a){const r=_rt.apply(this,a);try{introCard();}catch(e){}return r;};const _rm=renderMist;renderMist=function(...a){const r=_rm.apply(this,a);try{introCard();}catch(e){}return r;};}
+Object.assign(window.__dbg,{intro:{get:introGet,reset:()=>localStorage.removeItem('usir.intro12')}});

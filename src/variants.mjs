@@ -8,9 +8,11 @@ export const LIST=[
  {id:'arma',name:'Armageddon',short:'ARMAGEDDON',btn:'ARMAGEDDON',tag:'No draws',desc:'No draws: any draw counts as a win for Black. White must win outright.'},
  {id:'shuffle',name:'Shuffle Chess',short:'SHUFFLE',btn:'SHUFFLE',tag:'New setup every game',desc:'Back rank shuffled and mirrored, bishops on opposite colours. No castling.'},
  {id:'fog',name:'Fog of War',short:'FOG OF WAR',btn:'FOG',tag:'See only what your troops see',desc:'You only see squares your pieces can reach. Knights scout two squares around them, kings and pawns see the squares next to them. Hidden moves show as ??.'},
- {id:'brigade',name:'Light Brigade',short:'LIGHT BRIGADE',btn:'BRIGADE',tag:'Queens vs knights',desc:'Three white queens charge seven black knights. No castling.'}];
+ {id:'brigade',name:'Light Brigade',short:'LIGHT BRIGADE',btn:'BRIGADE',tag:'Queens vs knights',desc:'Three white queens charge seven black knights. No castling.'},
+ {id:'blast',name:'Blast Radius',short:'BLAST RADIUS',btn:'BLAST',tag:'Every capture explodes',desc:'Every capture explodes: the capturing piece, the captured piece and every piece next to it except pawns are destroyed. Kings cannot capture. Blow up the enemy king to win, and never blow up your own.'},
+ {id:'race',name:'Race to the Border',short:'RACE TO THE BORDER',btn:'RACE',tag:'First king to the border wins',desc:'Both armies start side by side on the first two ranks. Checks are forbidden. The first king to reach the far border (rank 8) wins. If Black reaches it on the very next move, the race is a draw.'}];
 export const byId=id=>LIST.find(v=>v.id===id)||LIST[0];
-export const ownSetup=id=>id==='shuffle'||id==='brigade';
+export const ownSetup=id=>id==='shuffle'||id==='brigade'||id==='race';
 export function shuffleRank(rand=Math.random){for(;;){const s=Array(8).fill(null);const free=()=>s.map((x,i)=>x?null:i).filter(i=>i!=null);
  const dark=[0,2,4,6],light=[1,3,5,7];s[dark[rand()*4|0]]='b';s[light[rand()*4|0]]='b';
  for(const p of ['q','n','n','r','r','k']){const f=free();s[f[rand()*f.length|0]]=p;}
@@ -18,6 +20,7 @@ export function shuffleRank(rand=Math.random){for(;;){const s=Array(8).fill(null
 export function setupFen(id,rand=Math.random){
  if(id==='shuffle'){const r=shuffleRank(rand);return `${r}/pppppppp/8/8/8/8/PPPPPPPP/${r.toUpperCase()} w - - 0 1`;}
  if(id==='brigade')return 'nnnnknnn/pppppppp/8/8/8/8/PPPPPPPP/1Q1QK1Q1 w - - 0 1';
+ if(id==='race')return '8/8/8/8/8/8/krbnNBRK/qrbnNBRQ w - - 0 1';
  return null;}
 export function checks(G){const c={w:0,b:0};for(const m of G.history({verbose:true}))if(/[+#]/.test(m.san))c[m.color]++;return c;}
 // after mv has been played on G: variant victory for the mover, or null

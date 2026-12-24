@@ -6,7 +6,7 @@ const errs=[];p.on('pageerror',e=>errs.push(e.message));const s=ms=>p.waitForTim
 await p.goto('file://'+process.cwd()+'/'+(process.env.GAME||'game.html')+'#menu');await p.waitForFunction(()=>window.__ready,null,{timeout:180000});await p.mouse.click(5,5);await s(1500);
 await E(()=>{localStorage.removeItem('usir.rush');__dbg.setOpt('cine',false);__dbg.setOpt('cmd',false);});
 await (await p.evaluate(i=>window.__m4r&&__m4r(i),'mbacad'),p).click('#mbacad');await s(1500);
-ok(await p.locator('#macad .actabs button').count()===3,'Academy has Drills, Puzzle Rush and Opening Lab tabs');
+ok(await p.locator('#macad .actabs button').count()===5,'Academy has Drills, Puzzle Rush, Opening Lab, Tactics and Mistakes tabs (12.0)');
 await p.click('#macad .actabs [data-act="rush"]');await s(400);
 const L=await E(()=>({n:document.querySelectorAll('#aclist .aco').length,h:document.querySelector('#acbrief h3')?.textContent,go:!!document.getElementById('acgo'),on:document.querySelector('#macad .actabs .on')?.dataset.act}));
 ok(L.n===3&&/Three Minutes/.test(L.h)&&L.go&&L.on==='rush','rush tab lists 3 modes with a brief '+JSON.stringify(L));
